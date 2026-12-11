@@ -303,10 +303,11 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
     if (desktop !== eraDesktop) { eraDesktop = desktop; reenquadrar(); }
   });
 
-  function definirPainel(aberto) {
+  // { reenquadrar: false } quando um focar() vem logo em seguida (evita dois enquadres).
+  function definirPainel(aberto, { reenquadrar: refazer = true } = {}) {
     if (!!aberto === painelAberto) return;
     painelAberto = !!aberto;
-    reenquadrar();
+    if (refazer) reenquadrar();
   }
 
   function limparFoco() {

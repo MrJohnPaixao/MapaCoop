@@ -24,7 +24,8 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="lib/maplibre-gl.js" defer></script>
-  <script type="module" src="js/app.js"></script>
+  <!-- "?v=2": o SW da v1 tinha um js/app.js antigo em cache; a query evita que ele o sirva. -->
+  <script type="module" src="js/app.js?v=2"></script>
 </head>
 <body class="carregando">
   <div id="mapa" class="mapa" role="region" aria-label="Mapa de RS e MG com a área da Sicredi das Culturas"></div>

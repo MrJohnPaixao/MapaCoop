@@ -46,7 +46,6 @@ export function criarBusca(el, indice, { aoEscolher, municipios = {}, cooperativ
   function fecharLista() {
     lista.hidden = true;
     vazio.textContent = "";
-    vazio.hidden = true;
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
     ativo = -1;
@@ -83,10 +82,10 @@ export function criarBusca(el, indice, { aoEscolher, municipios = {}, cooperativ
       lista.replaceChildren();
       input.setAttribute("aria-expanded", "false");
       vazio.textContent = SEM_RESULTADO;
-      vazio.hidden = false;
       return;
     }
-    vazio.hidden = true;
+    // Contagem só para leitores de tela: a região viva nunca recebe `hidden`;
+    // o CSS a esconde visualmente enquanto a lista está aberta (e quando vazia).
     vazio.textContent = `${resultados.length} ${resultados.length === 1 ? "município" : "municípios"}`;
     lista.replaceChildren(...resultados.map((r, i) => {
       const selo = seloDe(municipios[r.id], cooperativas);
@@ -108,8 +107,12 @@ export function criarBusca(el, indice, { aoEscolher, municipios = {}, cooperativ
   }
 
   input.addEventListener("input", renderizar);
-  input.addEventListener("focus", () => { if (input.value.trim()) { renderizar(); input.select(); } });
-  input.addEventListener("blur", () => setTimeout(fecharLista, 120));
+  let timerBlur = null;
+  input.addEventListener("focus", () => {
+    clearTimeout(timerBlur);
+    if (input.value.trim()) { renderizar(); input.select(); }
+  });
+  input.addEventListener("blur", () => { timerBlur = setTimeout(fecharLista, 120); });
   input.addEventListener("keydown", (e) => {
     const aberta = !lista.hidden && resultados.length > 0;
     if (e.key === "ArrowDown" && aberta) {
@@ -121,7 +124,7 @@ export function criarBusca(el, indice, { aoEscolher, municipios = {}, cooperativ
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (aberta) escolher(ativo >= 0 ? ativo : 0);
-    } else if (e.key === "Escape" && (aberta || !vazio.hidden)) {
+    } else if (e.key === "Escape" && (aberta || vazio.textContent === SEM_RESULTADO)) {
       e.preventDefault();
       e.stopPropagation(); // Esc aqui só fecha a lista, não o painel
       fecharLista();

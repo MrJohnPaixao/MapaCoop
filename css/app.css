@@ -141,8 +141,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: rgba(255, 255, 255, .08);
 }
 .busca-vazio { padding: 16px; color: #DDE5F0; font-size: 15px; }
-.busca-vazio:empty { display: none; }
-/* contagem de resultados: só para leitores de tela */
+/* Região viva sempre no DOM acessível; vazia ou com a contagem de resultados
+   (lista aberta) ela fica só para leitores de tela. */
+.busca-vazio:empty,
 .busca-lista:not([hidden]) ~ .busca-vazio {
   position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; box-shadow: none;
 }
@@ -580,6 +581,76 @@ body.carregando .app-carregando { display: block; }
   color: #FFFFFF;
 }
 
+/* ---------------- Avisos: atualização, offline, instalação ----------------
+   Pilha logo abaixo dos atalhos: não cobre a busca e fica atrás do painel. */
+
+.avisos {
+  position: fixed;
+  z-index: 15;
+  top: calc(env(safe-area-inset-top) + var(--espaco-3) + 52px + var(--espaco-2) + 44px + var(--espaco-3));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  padding: 0 calc(env(safe-area-inset-right) + var(--espaco-3)) 0 calc(env(safe-area-inset-left) + var(--espaco-3));
+  pointer-events: none;
+}
+.aviso {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  max-width: min(100%, 440px);
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--raio-md);
+  background: var(--lu-bg);
+  color: #FFFFFF;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(10, 15, 30, .28);
+  animation: aviso-entra .24s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-6px); } }
+.aviso-texto { flex: 1; min-width: 0; line-height: 1.3; }
+.aviso-toast { border-left: 3px solid var(--lu-lima); }
+.aviso-acao {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--raio-pill);
+  background: var(--lu-lima);
+  color: var(--lu-bg);
+  font-weight: 700;
+  font-size: 14px;
+}
+.aviso-acao:disabled { opacity: .7; cursor: progress; }
+.aviso-instalar .aviso-acao { background: var(--lu-mid); color: #FFFFFF; }
+.aviso-instalar .aviso-acao:hover { background: #1B2B52; }
+.aviso-fechar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lu-muted);
+  font-size: 22px;
+  line-height: 1;
+}
+.aviso-fechar:hover { background: rgba(255, 255, 255, .08); color: #FFFFFF; }
+.aviso-offline {
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--raio-pill);
+  background: rgba(10, 15, 30, .9);
+  color: #DDE5F0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.aviso-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--alerta); flex: none; }
+
 /* Atribuição do MapLibre acima do painel */
 .maplibregl-ctrl-bottom-right { transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
 
@@ -589,6 +660,7 @@ body.carregando .app-carregando { display: block; }
   .topo { right: auto; width: 480px; padding-left: calc(env(safe-area-inset-left) + var(--espaco-4)); padding-top: var(--espaco-4); }
   .atalhos { right: auto; top: calc(var(--espaco-4) + 52px + var(--espaco-2)); padding-left: calc(env(safe-area-inset-left) + var(--espaco-4)); overflow: visible; }
   .chip { min-height: 40px; }
+  .avisos { right: auto; width: 480px; top: calc(var(--espaco-4) + 52px + var(--espaco-2) + 40px + var(--espaco-3)); padding-left: calc(env(safe-area-inset-left) + var(--espaco-4)); }
 
   .painel {
     top: var(--espaco-3);

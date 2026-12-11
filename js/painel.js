@@ -32,6 +32,8 @@ const DEMAIS = [
   ["pib_mil", "PIB"],
 ];
 
+// Só links http(s) viram âncora (nada de javascript:, data: etc.).
+const urlSegura = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
 const plural = (n, um, varios) => `${fmtNumero(n)} ${n === 1 ? um : varios}`;
 const valido = (ind) => ind && typeof ind.valor === "number" && Number.isFinite(ind.valor);
 
@@ -90,7 +92,7 @@ export function abrirFonte(indicador, meta, rotulo) {
   return abrirFolha(rotulo || "Fonte do dado",
     indicador && h("p", { class: "fonte-valor" }, textoIndicador(indicador)),
     h("dl", { class: "fonte-lista" }, ...linhas),
-    fonte?.url && h("a", { class: "botao-link", href: fonte.url, target: "_blank", rel: "noopener" },
+    urlSegura(fonte?.url) && h("a", { class: "botao-link", href: fonte.url, target: "_blank", rel: "noopener" },
       "Ver tabela oficial", h("span", { "aria-hidden": "true" }, " ↗")));
 }
 
@@ -187,7 +189,7 @@ export function criarPainel(el, dados, { aoIrPara, aoDestacarCoop, aoMudarEstado
           vizinho && h("span", { class: "selo selo-vizinho" }, "Vizinho da área da Culturas"))),
       prox && h("button", { type: "button", class: "proximo", onclick: () => aoIrPara && aoIrPara(prox.id) },
         h("span", { class: "proximo-rotulo" }, "Mais próximo:"),
-        h("span", { class: "proximo-nome" }, `${prox.nome} · `, h("span", { class: "proximo-km" }, `~${fmtNumero(Math.round(prox.km))} km`)),
+        h("span", { class: "proximo-nome" }, `${prox.nome}${prox.uf ? `/${prox.uf}` : ""} · `, h("span", { class: "proximo-km" }, `~${fmtNumero(Math.round(prox.km))} km`)),
         h("span", { class: "seta", "aria-hidden": "true" }, "›")));
   }
 
