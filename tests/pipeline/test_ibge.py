@@ -165,3 +165,15 @@ def test_http_4xx_nao_tenta_de_novo(monkeypatch):
     with pytest.raises(RuntimeError):
         ibge._get_json("http://x")
     assert len(n) == 1
+
+
+def test_periodos_usa_cache_quando_rede_falha(monkeypatch, tmp_path):
+    monkeypatch.setattr(ibge, "_get_json", lambda url: [{"id": "2025"}, {"id": "2026"}])
+    assert ibge.periodo_mais_recente(6579, tmp_path) == "2026"
+
+    def sem_rede(url):
+        raise RuntimeError("offline")
+    monkeypatch.setattr(ibge, "_get_json", sem_rede)
+    assert ibge.periodo_mais_recente(6579, tmp_path) == "2026"
+    with pytest.raises(RuntimeError):
+        ibge.periodo_mais_recente(4714, tmp_path)

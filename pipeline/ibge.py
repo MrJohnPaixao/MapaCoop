@@ -74,13 +74,24 @@ def per_capita(pib_mil, pop) -> float | None:
     return pib_mil * 1000 / pop
 
 
-def periodos(tabela: int) -> list[str]:
-    brutos = _get_json(f"{AGREGADOS}/{tabela}/periodos")
+def periodos(tabela: int, cache_dir: Path | None = None) -> list[str]:
+    """Periodos da tabela; com `cache_dir`, grava a lista e a reusa se a rede falhar."""
+    arq = Path(cache_dir) / f"periodos-{tabela}.json" if cache_dir else None
+    try:
+        brutos = _get_json(f"{AGREGADOS}/{tabela}/periodos")
+    except RuntimeError:
+        if arq is None or not arq.exists():
+            raise
+        brutos = json.loads(arq.read_text(encoding="utf-8"))
+    else:
+        if arq is not None:
+            arq.parent.mkdir(parents=True, exist_ok=True)
+            arq.write_text(json.dumps(brutos), encoding="utf-8")
     return [str(p["id"] if isinstance(p, dict) else p) for p in brutos]
 
 
-def periodo_mais_recente(tabela: int) -> str:
-    return max(periodos(tabela), key=int)
+def periodo_mais_recente(tabela: int, cache_dir: Path | None = None) -> str:
+    return max(periodos(tabela, cache_dir), key=int)
 
 
 def buscar_sidra(caminho: str, ids: list[str], cache_dir: Path, lote: int = 100) -> list[dict]:
@@ -120,7 +131,7 @@ def _variavel(linhas, var: str) -> dict[str, float | None]:
 
 def montar_indicadores(ids: list[str], cache_dir: Path):
     hoje = date.today().isoformat()
-    p = {t: periodo_mais_recente(t) for t in (6579, 4714, 9514, 9923, 10268, 5938)}
+    p = {t: periodo_mais_recente(t, cache_dir) for t in (6579, 4714, 9514, 9923, 10268, 5938)}
     por_mun: dict[str, dict] = {i: {} for i in ids}
 
     def pedir(tabela, resto):
@@ -159,7 +170,7 @@ def montar_indicadores(ids: list[str], cache_dir: Path):
     pib = _variavel(pedir(5938, f"/v/37/p/{p[5938]}"), "37")
 
     ano_pib = p[5938]
-    if ano_pib in periodos(6579):
+    if ano_pib in periodos(6579, cache_dir):
         pop_pib, ano_pop, rotulo = pop_estimada(ano_pib), ano_pib, "estimativa"
     else:
         pop_pib, ano_pop, rotulo = pop_censo, p[4714], f"Censo {p[4714]}"

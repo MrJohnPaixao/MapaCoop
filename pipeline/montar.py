@@ -66,7 +66,8 @@ def _geo_areas(geo_mun: dict, pares: dict[tuple[str, str], set], versao: str,
                     "features": out["features"]})
 
 
-def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> None:
+def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> list[dict]:
+    """Gera os seis arquivos em `saida`; devolve falhas detectadas na montagem."""
     saida, cache_dir = Path(saida), Path(cache_dir)
     saida.mkdir(parents=True, exist_ok=True)
     agora = datetime.now().astimezone()
@@ -77,6 +78,12 @@ def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> None:
     registros, posicao = _pacs(cache_dir, sem_rede)
     descartes: Counter = Counter()
     coops = bcb.agrupar_cooperativas(registros, set(ids), descartes)
+    falhas: list[dict] = []
+    desconhecidos = {k: n for k, n in descartes.items() if k.startswith(("43", "31"))}
+    if desconhecidos:
+        falhas.append({"regra": "pac_municipio_desconhecido", "detalhe": (
+            "PACs em municipios de RS/MG ausentes da malha: "
+            + ", ".join(f"{k} ({n} PAC)" for k, n in sorted(desconhecidos.items())))})
     if descartes:
         print(f"aviso: {sum(descartes.values())} PACs descartados em municipios "
               f"fora de RS/MG: {dict(descartes)}", file=sys.stderr)
@@ -146,3 +153,4 @@ def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> None:
     _gravar(saida / "cooperativas.json", com_versao({"cooperativas": cooperativas}))
     _gravar(saida / "meta.json", com_versao(
         {"gerado_em": agora.isoformat(timespec="seconds"), "fontes": fontes}))
+    return falhas

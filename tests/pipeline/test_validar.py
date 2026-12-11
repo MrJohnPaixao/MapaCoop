@@ -95,3 +95,26 @@ def test_arquivo_ausente(dados, tmp_path):
     novo = dados(tmp_path / "novo")
     (novo / "geo-areas.json").unlink()
     assert regras(validar(novo, None, SEM_ALT)) == {"arquivo_ausente"}
+
+
+def _pops(dados, tmp_path, antes, agora):
+    ant = dados(tmp_path / "ant", pop={"4314902": antes, "3147907": 5000})
+    novo = dados(tmp_path / "novo", pop={"4314902": agora, "3147907": 5000})
+    return regras(validar(novo, ant, SEM_ALT))
+
+
+def test_limite_exato_15pct_passa(dados, tmp_path):
+    assert _pops(dados, tmp_path, 10000, 11500) == set()
+
+
+def test_acima_de_15pct_falha(dados, tmp_path):
+    assert _pops(dados, tmp_path, 10000, 11510) == {"variacao_populacao"}
+
+
+def test_queda_de_20pct_falha(dados, tmp_path):
+    assert _pops(dados, tmp_path, 10000, 8000) == {"variacao_populacao"}
+
+
+def test_populacao_nula_ou_zero_falha(dados, tmp_path):
+    assert _pops(dados, tmp_path, 10000, None) == {"populacao_ausente"}
+    assert _pops(dados, tmp_path, 10000, 0) == {"populacao_ausente"}

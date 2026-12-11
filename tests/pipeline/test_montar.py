@@ -107,3 +107,18 @@ def test_sem_rede_exige_snapshot_bcb(caches, tmp_path):
     (caches / "bcb" / "pacs.json").unlink()
     with pytest.raises(RuntimeError, match="snapshot"):
         m.montar(tmp_path / "v2", caches, sem_rede=True)
+
+
+def test_pac_em_municipio_rs_mg_fora_da_malha(caches, tmp_path):
+    snap = caches / "bcb" / "pacs.json"
+    d = json.loads(snap.read_text(encoding="utf-8"))
+    cult = d["registros"][0]["NomeIf"]
+    d["registros"] += [_pac("90729369", cult, "4399999"), _pac("90729369", cult, "3599999")]
+    snap.write_text(json.dumps(d), encoding="utf-8")
+    falhas = m.montar(tmp_path / "v2", caches, sem_rede=True)
+    assert [f["regra"] for f in falhas] == ["pac_municipio_desconhecido"]
+    assert "4399999" in falhas[0]["detalhe"] and "3599999" not in falhas[0]["detalhe"]
+
+
+def test_montagem_limpa_sem_falhas(caches, tmp_path):
+    assert m.montar(tmp_path / "v2", caches, sem_rede=True) == []

@@ -63,11 +63,16 @@ def validar(novo: Path, anterior: Path | None, alteracoes: dict) -> list[dict]:
         if faltam:
             falhas.append(_falha("municipio_faltando", faltam, "presentes antes: "))
 
-        saltos = []
+        saltos, sumiu = [], []
         for i, m in muns.items():
             antes, agora = _pop(ant_muns.get(i, {})), _pop(m)
-            if antes and agora is not None and abs(agora - antes) / antes > LIMITE_VARIACAO_POP:
+            if antes and not agora:
+                sumiu.append(f"{i} ({antes:g} -> {agora})")
+            elif antes and abs(agora - antes) / antes > LIMITE_VARIACAO_POP:
                 saltos.append(f"{i} ({antes:g} -> {agora:g})")
+        if sumiu:
+            falhas.append(_falha("populacao_ausente", sumiu,
+                                 "tinha populacao e agora e nula/zero: "))
         if saltos:
             falhas.append(_falha("variacao_populacao", saltos,
                                  f"variacao > {LIMITE_VARIACAO_POP:.0%}: "))
