@@ -8,6 +8,7 @@ const LARGURA_DESKTOP = 900;
 const PAINEL_DESKTOP = 380;
 const FRACAO_SHEET = 0.45;
 const MARGEM = 24;
+const ZOOM_MUNICIPIO = 10;
 const ESTILO_BASE = "https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json";
 const PREFIXO_BASE = "base-";
 
@@ -42,10 +43,35 @@ function unirBbox(lista) {
   return Number.isFinite(w) ? [[w, s], [e, n]] : null;
 }
 
-function paddingPainel() {
-  const p = { top: MARGEM, right: MARGEM, bottom: MARGEM, left: MARGEM };
-  if (window.innerWidth >= LARGURA_DESKTOP) p.right += PAINEL_DESKTOP;
-  else p.bottom += Math.round(window.innerHeight * FRACAO_SHEET);
+// Faixa ocupada pela busca + atalhos no topo (aprox.; ver css/app.css).
+const TOPO_MOBILE = 132;
+const TOPO_DESKTOP = 24;
+const AREA_MINIMA = 96; // px de mapa sempre livres em cada eixo
+
+const reduzMovimento = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Padding do enquadramento conforme o painel; limitado ao tamanho do container
+// (fitBounds com padding maior que o mapa falha ou enquadra errado).
+function paddingPainel(container, painelAberto) {
+  const largura = container.clientWidth || window.innerWidth;
+  const altura = container.clientHeight || window.innerHeight;
+  const desktop = window.innerWidth >= LARGURA_DESKTOP;
+  const p = { top: MARGEM + (desktop ? TOPO_DESKTOP : TOPO_MOBILE), right: MARGEM, bottom: MARGEM, left: MARGEM };
+  if (painelAberto) {
+    if (desktop) p.right += PAINEL_DESKTOP;
+    else p.bottom += Math.round(altura * FRACAO_SHEET);
+  }
+  const limitar = (a, b, total) => {
+    const livre = total - AREA_MINIMA;
+    const soma = p[a] + p[b];
+    if (soma <= livre) return;
+    const f = Math.max(livre, 0) / soma;
+    p[a] = Math.floor(p[a] * f);
+    p[b] = Math.floor(p[b] * f);
+  };
+  limitar("top", "bottom", altura);
+  limitar("left", "right", largura);
   return p;
 }
 
@@ -200,7 +226,7 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       source: "municipios",
       paint: {
         "fill-color": tk["--lu-bg"],
-        "fill-opacity": ["case", ["boolean", ["feature-state", "selecionado"], false], 0.85, 0],
+        "fill-opacity": ["case", ["boolean", ["feature-state", "selecionado"], false], 0.7, 0],
       },
     });
     aplicarFiltrosCoops();
@@ -248,8 +274,39 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
     console.error(e && e.error ? e.error : e);
   });
 
-  function ajustar(bounds, duration) {
-    map.fitBounds(bounds, { padding: paddingPainel(), duration, maxZoom: 13 });
+  // Enquadramento atual (seleção ou região), reaplicado quando o painel abre/fecha
+  // ou a tela cruza 900px — a menos que o usuário tenha movido o mapa depois.
+  let painelAberto = false;
+  let ultimoEnquadre = null;
+  let ultimoZoomMax = 13;
+  let usuarioMoveu = false;
+  let eraDesktop = window.innerWidth >= LARGURA_DESKTOP;
+
+  function ajustar(bounds, duration, maxZoom = 13) {
+    ultimoEnquadre = bounds;
+    ultimoZoomMax = maxZoom;
+    usuarioMoveu = false;
+    map.fitBounds(bounds, {
+      padding: paddingPainel(container, painelAberto),
+      duration: reduzMovimento() ? 0 : duration,
+      maxZoom,
+    });
+  }
+
+  function reenquadrar() {
+    if (ultimoEnquadre && !usuarioMoveu) ajustar(ultimoEnquadre, 400, ultimoZoomMax);
+  }
+
+  map.on("movestart", (e) => { if (e && e.originalEvent) usuarioMoveu = true; });
+  map.on("resize", () => {
+    const desktop = window.innerWidth >= LARGURA_DESKTOP;
+    if (desktop !== eraDesktop) { eraDesktop = desktop; reenquadrar(); }
+  });
+
+  function definirPainel(aberto) {
+    if (!!aberto === painelAberto) return;
+    painelAberto = !!aberto;
+    reenquadrar();
   }
 
   function limparFoco() {
@@ -270,7 +327,8 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       map.setFeatureState({ source: "municipios", id: num }, { selecionado: true });
     });
     if (Array.isArray(m.centro)) marcador = criarMarcador(m.nome, tk).setLngLat(m.centro).addTo(map);
-    if (Array.isArray(m.bbox)) ajustar([[m.bbox[0], m.bbox[1]], [m.bbox[2], m.bbox[3]]], 900);
+    // zoom máx. 10: o município aparece com vizinhança (contexto da área).
+    if (Array.isArray(m.bbox)) ajustar([[m.bbox[0], m.bbox[1]], [m.bbox[2], m.bbox[3]]], 900, ZOOM_MUNICIPIO);
   }
 
   function destacarCoops(cnpjs) {
@@ -291,5 +349,5 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
     if (b) ajustar(b, 900);
   }
 
-  return { focar, limparFoco, destacarCoops, mostrarOutrasCoops, enquadrar, instancia: map };
+  return { focar, limparFoco, destacarCoops, mostrarOutrasCoops, enquadrar, definirPainel, instancia: map };
 }

@@ -1,206 +1,70 @@
-/**
- * app.js — Orquestrador principal do PWA
- * Carrega dados, inicializa mapa e UI, gerencia PWA install
- */
+// app.js — orquestração do MapaCoop v2: dados → mapa → busca → painel.
+// (Task 12 acrescenta aqui: Service Worker, recuperação de DadosInconsistentes,
+//  indicador offline, aviso de atualização e banner de instalação.)
+import { carregarDados } from "./dados.js";
+import { criarMapa } from "./mapa.js";
+import { criarBusca } from "./campo-busca.js";
+import { criarPainel, abrirResumo } from "./painel.js";
 
-(async function App() {
-  /* ─── Registrar Service Worker ─────────────────────── */
-  if ('serviceWorker' in navigator) {
-    try {
-      await navigator.serviceWorker.register('./sw.js');
-      console.log('[PWA] Service Worker registrado');
-    } catch (err) {
-      console.warn('[PWA] SW falhou:', err);
-    }
+const $ = (id) => document.getElementById(id);
+
+function mostrarErro(msg) {
+  const el = $("app-erro");
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+async function iniciar() {
+  document.body.classList.add("carregando");
+  const dados = await carregarDados();
+
+  let mapa, busca, painel;
+
+  function irPara(id) {
+    const mun = dados.municipios[String(id)];
+    if (!mun) return;
+    busca.definirTexto(mun.nome);
+    painel.mostrar(id);
+    mapa.focar(id);
   }
 
-  /* ─── Carregar dados ────────────────────────────────── */
-  const loadingEl = document.getElementById('loading');
-  let data;
-  try {
-    if (window.__MAPA_DATA__) {
-      data = window.__MAPA_DATA__;
-    } else {
-      const res = await fetch('./data/municipios.json');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      data = await res.json();
-    }
-  } catch (err) {
-    loadingEl.innerHTML = `
-      <div style="text-align:center;padding:20px;color:#C8FF00">
-        <div style="font-size:2.5rem;margin-bottom:12px">⚠️</div>
-        <p style="font-family:'Exo 2','Nunito',Arial,sans-serif;margin-bottom:6px;font-weight:700">Erro ao carregar dados</p>
-        <small style="color:#6b7280">${err.message}</small><br>
-        <button onclick="location.reload()" style="margin-top:14px;padding:8px 20px;background:#C8FF00;color:#0A0F1E;border-radius:20px;border:none;cursor:pointer;font-size:0.85rem">
-          Tentar novamente
-        </button>
-      </div>`;
-    return;
-  }
-
-  /* ─── Inicializar Mapa ──────────────────────────────── */
-  const svg = document.getElementById('map-svg');
-
-  // viewBox fixo — render não depende de dimensões de tela
-  const totalRendered = MapEngine.render(data, svg, (id, feat) => {
-    // Callback de seleção (extensível)
+  mapa = criarMapa($("mapa"), dados, { aoTocarMunicipio: irPara });
+  busca = criarBusca($("busca"), dados.indice, {
+    aoEscolher: irPara,
+    municipios: dados.municipios,
+    cooperativas: dados.cooperativas,
+  });
+  painel = criarPainel($("painel"), dados, {
+    aoIrPara: irPara,
+    aoDestacarCoop: (cnpj) => mapa.destacarCoops(cnpj ? [cnpj] : []),
+    aoMudarEstado: (aberto) => {
+      document.body.classList.toggle("painel-aberto", aberto);
+      mapa.definirPainel(aberto);
+      if (!aberto) busca.definirTexto("");
+    },
   });
 
-  /* ─── Inicializar UI ────────────────────────────────── */
-  UI.init(data.features, data.meta);
+  // Atalhos de região.
+  document.querySelectorAll("[data-regiao]").forEach((b) =>
+    b.addEventListener("click", () => mapa.enquadrar(b.dataset.regiao)));
 
-  /* ─── Esconder loading ──────────────────────────────── */
-  loadingEl.classList.add('hidden');
-  UI.toast(`✅ ${data.meta.atuacao} municípios carregados`);
-
-  /* ─── Eventos de UI ─────────────────────────────────── */
-
-  // Tabs
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => UI.switchTab(btn.dataset.tab));
+  // Camada "Outras cooperativas".
+  const camada = $("camada-outras");
+  camada.addEventListener("click", () => {
+    const ligar = camada.getAttribute("aria-pressed") !== "true";
+    camada.setAttribute("aria-pressed", String(ligar));
+    mapa.mostrarOutrasCoops(ligar);
   });
 
-  // Busca
-  document.getElementById('search-input').addEventListener('input', e => {
-    UI.buildList(e.target.value);
-  });
+  $("abrir-resumo").addEventListener("click", () =>
+    abrirResumo(dados, { aoEnquadrar: (regiao) => { painel.fechar(); mapa.enquadrar(regiao); } }));
 
-  // Filtros de região — dim + zoom animado + labels da região
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const reg = btn.dataset.region;
-      const isAll = reg === 'todos';
-      MapEngine.filter(isAll ? null : reg);
-      MapEngine.fitToRegion(reg);
-    });
-  });
+  mapa.enquadrar("tudo");
+  document.body.classList.remove("carregando");
+}
 
-  // Zoom
-  document.getElementById('btn-zoom-in').addEventListener('click',  MapEngine.zoomIn);
-  document.getElementById('btn-zoom-out').addEventListener('click', MapEngine.zoomOut);
-  document.getElementById('btn-zoom-reset').addEventListener('click', () => {
-    MapEngine.reset();
-    MapEngine.filter(null);
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector('.filter-btn[data-region="todos"]').classList.add('active');
-  });
-
-  // Alternância de tema do mapa (Lu System / Escuro clássico)
-  const btnTheme = document.getElementById('btn-theme-toggle');
-  if (btnTheme) {
-    const updateThemeBtn = () => {
-      const isClassic = MapEngine.getTheme() === 'classic';
-      btnTheme.textContent = isClassic ? '◑' : '◐';
-      btnTheme.title = isClassic
-        ? 'Tema: Escuro clássico (clique para Lu System)'
-        : 'Tema: Lu System (clique para Escuro clássico)';
-    };
-    updateThemeBtn();
-    btnTheme.addEventListener('click', () => {
-      MapEngine.setTheme(MapEngine.getTheme() === 'classic' ? 'lusystem' : 'classic');
-      updateThemeBtn();
-    });
-  }
-
-  // Sidebar mobile
-  document.getElementById('btn-menu').addEventListener('click', UI.openSidebar);
-  document.getElementById('sidebar-overlay').addEventListener('click', UI.closeSidebar);
-
-  // Recolher/expandir sidebar esquerda (desktop)
-  const SIDEBAR_COLLAPSE_KEY = 'mapacoop-sidebar-collapsed';
-  const sidebarEl = document.getElementById('sidebar');
-  const btnCollapse = document.getElementById('btn-collapse-sidebar');
-  if (btnCollapse && sidebarEl) {
-    const updateCollapseBtn = () => {
-      const collapsed = sidebarEl.classList.contains('collapsed');
-      btnCollapse.textContent = collapsed ? '›' : '‹';
-      btnCollapse.title = collapsed ? 'Expandir painel' : 'Recolher painel';
-    };
-    if (localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1') {
-      sidebarEl.classList.add('collapsed');
-    }
-    updateCollapseBtn();
-    btnCollapse.addEventListener('click', () => {
-      sidebarEl.classList.toggle('collapsed');
-      localStorage.setItem(SIDEBAR_COLLAPSE_KEY, sidebarEl.classList.contains('collapsed') ? '1' : '0');
-      updateCollapseBtn();
-    });
-  }
-
-  // Fechar info panel
-  document.getElementById('btn-close-info').addEventListener('click', () => {
-    UI.hideInfoPanel();
-    UI.deselectListItem();
-    document.querySelectorAll('.muni-path.selected').forEach(p => p.classList.remove('selected'));
-  });
-  document.getElementById('info-panel-overlay').addEventListener('click', () => {
-    UI.hideInfoPanel();
-    UI.deselectListItem();
-    document.querySelectorAll('.muni-path.selected').forEach(p => p.classList.remove('selected'));
-  });
-
-  // Click no mapa (fora de path) fecha info
-  document.getElementById('map-container').addEventListener('click', e => {
-    if (e.target.id === 'map-svg' || e.target.id === 'map-g' || e.target.id === 'map-wrapper') {
-      UI.hideInfoPanel();
-      UI.deselectListItem();
-      document.querySelectorAll('.muni-path.selected').forEach(p => p.classList.remove('selected'));
-    }
-  });
-
-  // Resize/orientação — recalcula o viewBox real e refaz o fit do mapa
-  let resizeTimer;
-  function handleViewportChange() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      MapEngine.resize();
-      MapEngine.refitOnResize();
-      UI.init(data.features, data.meta);
-    }, 180);
-  }
-  window.addEventListener('resize', handleViewportChange);
-  window.addEventListener('orientationchange', handleViewportChange);
-
-  /* ─── PWA Install Banner ────────────────────────────── */
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredPrompt = e;
-    const banner = document.getElementById('install-banner');
-    if (banner) banner.style.display = 'flex';
-  });
-
-  const btnInstall = document.getElementById('btn-install');
-  if (btnInstall) {
-    btnInstall.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        UI.toast('📱 App instalado com sucesso!');
-      }
-      deferredPrompt = null;
-      document.getElementById('install-banner').style.display = 'none';
-    });
-  }
-
-  const btnDismiss = document.getElementById('btn-dismiss-install');
-  if (btnDismiss) {
-    btnDismiss.addEventListener('click', () => {
-      document.getElementById('install-banner').style.display = 'none';
-    });
-  }
-
-  window.addEventListener('appinstalled', () => {
-    UI.toast('✅ App adicionado à tela inicial!');
-    deferredPrompt = null;
-  });
-
-  console.log('[App] Inicializado!', {
-    total: data.features.length,
-    atuacao: data.meta.atuacao,
-    limitrofe: data.meta.limitrofe
-  });
-})();
+iniciar().catch((e) => {
+  console.error(e);
+  document.body.classList.remove("carregando");
+  mostrarErro("Não foi possível carregar os dados. Verifique a conexão e recarregue a página.");
+});
