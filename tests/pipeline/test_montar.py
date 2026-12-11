@@ -122,3 +122,18 @@ def test_pac_em_municipio_rs_mg_fora_da_malha(caches, tmp_path):
 
 def test_montagem_limpa_sem_falhas(caches, tmp_path):
     assert m.montar(tmp_path / "v2", caches, sem_rede=True) == []
+
+
+def test_versao_dados_e_data_mais_hash_do_conteudo(caches, tmp_path):
+    from pipeline import conteudo
+    saida = tmp_path / "v2"
+    m.montar(saida, caches, sem_rede=True)
+    nomes = ("meta", "municipios", "cooperativas", "geo-municipios", "geo-contexto", "geo-areas")
+    arqs = {n: _ler(saida / f"{n}.json") for n in nomes}
+    v = arqs["meta"]["versao_dados"]
+    assert conteudo.RE_VERSAO.match(v), v
+    assert v.split(".")[1] == conteudo.hash_conteudo(arqs)[:6]
+    # mesma entrada -> mesma versao (deterministico)
+    saida2 = tmp_path / "v2b"
+    m.montar(saida2, caches, sem_rede=True)
+    assert _ler(saida2 / "meta.json")["versao_dados"] == v

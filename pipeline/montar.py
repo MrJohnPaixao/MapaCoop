@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from pipeline import bcb, culturas, geometria, ibge
+from pipeline import bcb, conteudo, culturas, geometria, ibge
 
 RAIZ = Path(__file__).resolve().parents[1]
 AREA_OFICIAL = RAIZ / "data" / "manual" / "culturas_area_oficial.json"
@@ -49,8 +49,7 @@ def _pacs(cache_dir: Path, sem_rede: bool) -> tuple[list, str]:
     return registros, posicao
 
 
-def _geo_areas(geo_mun: dict, pares: dict[tuple[str, str], set], versao: str,
-               saida: Path) -> None:
+def _geo_areas(geo_mun: dict, pares: dict[tuple[str, str], set]) -> dict:
     """Um registro por par (cnpj, tipo) x municipio, dissolvido pelo mapshaper."""
     por_id = {str(f["id"]): f["geometry"] for f in geo_mun["features"]}
     feats = [{"type": "Feature", "properties": {"cnpj": c, "tipo": t}, "geometry": por_id[i]}
@@ -62,8 +61,7 @@ def _geo_areas(geo_mun: dict, pares: dict[tuple[str, str], set], versao: str,
         out = json.loads(dissolvido.read_text(encoding="utf-8"))
     for f in out["features"]:
         f["properties"] = {"cnpj": f["properties"]["cnpj"], "tipo": f["properties"]["tipo"]}
-    _gravar(saida, {"versao_dados": versao, "type": "FeatureCollection",
-                    "features": out["features"]})
+    return {"type": "FeatureCollection", "features": out["features"]}
 
 
 def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> list[dict]:
@@ -71,7 +69,7 @@ def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> list[dict]:
     saida, cache_dir = Path(saida), Path(cache_dir)
     saida.mkdir(parents=True, exist_ok=True)
     agora = datetime.now().astimezone()
-    versao, hoje = agora.date().isoformat(), agora.date().isoformat()
+    hoje = agora.date().isoformat()
 
     info = _geometrias(cache_dir, sem_rede)
     ids = sorted(info)
@@ -142,15 +140,17 @@ def montar(saida: Path, cache_dir: Path, sem_rede: bool = False) -> list[dict]:
     if culturas.CNPJ in coops:
         pares[(culturas.CNPJ, "oficial")] = set(regiao_de)
 
-    def com_versao(corpo: dict) -> dict:
-        return {"versao_dados": versao, **corpo}
-
-    _gravar(saida / "geo-municipios.json", com_versao(geo_mun))
-    _gravar(saida / "geo-contexto.json", com_versao(
-        {"type": "FeatureCollection", "features": ctx["features"]}))
-    _geo_areas(geo_mun, pares, versao, saida / "geo-areas.json")
-    _gravar(saida / "municipios.json", com_versao({"municipios": municipios}))
-    _gravar(saida / "cooperativas.json", com_versao({"cooperativas": cooperativas}))
-    _gravar(saida / "meta.json", com_versao(
-        {"gerado_em": agora.isoformat(timespec="seconds"), "fontes": fontes}))
+    arquivos = {
+        "geo-municipios": geo_mun,
+        "geo-contexto": {"type": "FeatureCollection", "features": ctx["features"]},
+        "geo-areas": _geo_areas(geo_mun, pares),
+        "municipios": {"municipios": municipios},
+        "cooperativas": {"cooperativas": cooperativas},
+        "meta": {"gerado_em": agora.isoformat(timespec="seconds"), "fontes": fontes},
+    }
+    # "AAAA-MM-DD.<hash>": o hash cobre o conteudo sem carimbos (mesma regra de
+    # scripts/dados_mudaram.py), entao dois conjuntos no mesmo dia nao colidem.
+    versao = conteudo.versao_dados(agora.date(), arquivos)
+    for nome, corpo in arquivos.items():
+        _gravar(saida / f"{nome}.json", {"versao_dados": versao, **corpo})
     return falhas

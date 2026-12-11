@@ -11,7 +11,7 @@ def _ind(valor, periodo="2026"):
             "fonte_id": "ibge_estimativa"}
 
 
-def escrever_dados(pasta: Path, *, versao="2026-12-10", pop=None, periodo="2026",
+def escrever_dados(pasta: Path, *, versao="2026-12-10.abc123", pop=None, periodo="2026",
                    coops=None, extras_mun=None) -> Path:
     """Dataset minimo. pop={id7: valor}; coops={cnpj: {nome, municipios:[id7]}}."""
     pop = pop or {"4314902": 10000, "3147907": 5000}
@@ -27,7 +27,7 @@ def escrever_dados(pasta: Path, *, versao="2026-12-10", pop=None, periodo="2026"
     escrever = {
         "meta": {"gerado_em": "x", "fontes": {"ibge_estimativa": {
             "nome": "IBGE", "tabela": "6579", "url": "u", "periodo": periodo,
-            "consultado_em": versao}}},
+            "consultado_em": "2026-12-10"}}},
         "municipios": {"municipios": muns},
         "cooperativas": {"cooperativas": {c: {
             "nome": d["nome"], "nome_curto": d["nome"], "cor": "#000000", "ufs": ["RS"],

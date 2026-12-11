@@ -52,3 +52,10 @@ def test_integracao_git(tmp_path):
     assert dm.mudaram(tmp_path) is False
     (d / "novo.json").write_text("{}", encoding="utf-8")
     assert dm.mudaram(tmp_path) is True
+
+
+def test_versao_com_hash_nao_conta_como_mudanca():
+    novo = _base()
+    for arq in novo.values():
+        arq["versao_dados"] = "2026-12-10.a1b2c3"
+    assert dm.comparar(_base(), novo) is False

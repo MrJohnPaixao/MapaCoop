@@ -177,3 +177,16 @@ def test_periodos_usa_cache_quando_rede_falha(monkeypatch, tmp_path):
     assert ibge.periodo_mais_recente(6579, tmp_path) == "2026"
     with pytest.raises(RuntimeError):
         ibge.periodo_mais_recente(4714, tmp_path)
+
+
+def test_indicador_traz_a_tabela_sidra_de_origem(sidra, tmp_path):
+    d = ibge.montar_indicadores(IDS, tmp_path)[0]["3147907"]
+    esperado = {
+        "populacao": "6579", "populacao_censo": "4714", "area_km2": "4714", "densidade": "4714",
+        "pop_urbana_pct": "9923", "pop_0_14": "9514", "pop_15_64": "9514", "pop_65_mais": "9514",
+        "homens": "9514", "mulheres": "9514", "nivel_ocupacao_pct": "10268",
+        "pib_mil": "5938"}
+    for chave, tabela in esperado.items():
+        assert d[chave]["tabela"] == tabela, chave
+    # per capita combina duas tabelas: sem `tabela`, a folha usa a fonte (5938)
+    assert "tabela" not in d["pib_per_capita"]

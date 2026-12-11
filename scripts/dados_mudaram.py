@@ -9,15 +9,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-IGNORAR = {"versao_dados", "gerado_em", "consultado_em"}
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
 
-
-def limpar(o):
-    if isinstance(o, dict):
-        return {k: limpar(v) for k, v in o.items() if k not in IGNORAR}
-    if isinstance(o, list):
-        return [limpar(v) for v in o]
-    return o
+from pipeline.conteudo import IGNORAR, limpar  # noqa: E402,F401  (mesma regra do versao_dados)
 
 
 def comparar(antigos: dict, novos: dict) -> bool:
@@ -51,7 +46,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="data/v2")
     args = ap.parse_args(argv)
-    raiz = Path(__file__).resolve().parents[1]
+    raiz = RAIZ
     mudou = mudaram(raiz, args.dir)
     if not mudou:
         _git(raiz, "checkout", "--", args.dir)

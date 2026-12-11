@@ -77,7 +77,7 @@ def test_payload_grande(dados, tmp_path):
              "geometry": {"type": "Point", "coordinates": [rnd.random(), rnd.random()]}}
             for _ in range(250_000)]
     (novo / "geo-contexto.json").write_text(
-        json.dumps({"versao_dados": "2026-12-10", "type": "FeatureCollection",
+        json.dumps({"versao_dados": "2026-12-10.abc123", "type": "FeatureCollection",
                     "features": lixo}), encoding="utf-8")
     assert "payload_grande" in regras(validar(novo, None, SEM_ALT))
 
@@ -86,9 +86,16 @@ def test_versao_inconsistente(dados, tmp_path):
     novo = dados(tmp_path / "novo")
     p = novo / "geo-areas.json"
     d = json.loads(p.read_text(encoding="utf-8"))
-    d["versao_dados"] = "2026-01-01"
+    d["versao_dados"] = "2026-01-01.abc123"
     p.write_text(json.dumps(d), encoding="utf-8")
     assert "versao_inconsistente" in regras(validar(novo, None, SEM_ALT))
+
+
+def test_versao_sem_hash_e_inconsistente(dados, tmp_path):
+    novo = dados(tmp_path / "novo", versao="2026-12-10")
+    falhas = validar(novo, None, SEM_ALT)
+    assert regras(falhas) == {"versao_inconsistente"}
+    assert "AAAA-MM-DD" in falhas[0]["detalhe"]
 
 
 def test_arquivo_ausente(dados, tmp_path):

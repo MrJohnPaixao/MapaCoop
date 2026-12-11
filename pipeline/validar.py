@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from pipeline.conteudo import RE_VERSAO
+
 ARQUIVOS = ("meta", "municipios", "cooperativas", "geo-municipios", "geo-contexto", "geo-areas")
 LIMITE_PAYLOAD = 3 * 1024 * 1024  # bytes gzip, soma dos seis arquivos
 LIMITE_VARIACAO_POP = 0.15
@@ -39,6 +41,10 @@ def validar(novo: Path, anterior: Path | None, alteracoes: dict) -> list[dict]:
     if len(set(versoes.values())) != 1:
         falhas.append({"regra": "versao_inconsistente",
                        "detalhe": ", ".join(f"{n}={v}" for n, v in versoes.items())})
+    elif not RE_VERSAO.match(str(next(iter(versoes.values())))):
+        falhas.append({"regra": "versao_inconsistente", "detalhe": (
+            f"versao_dados {next(iter(versoes.values()))!r} fora do formato "
+            "AAAA-MM-DD.<6 hex>")})
 
     tamanho = sum(len(gzip.compress((novo / f"{n}.json").read_bytes())) for n in ARQUIVOS)
     if tamanho > LIMITE_PAYLOAD:

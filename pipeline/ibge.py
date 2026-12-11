@@ -118,8 +118,11 @@ def buscar_sidra(caminho: str, ids: list[str], cache_dir: Path, lote: int = 100)
     return linhas
 
 
-def _ind(valor, unidade, periodo, fonte_id, calculo=None) -> dict:
+def _ind(valor, unidade, periodo, fonte_id, calculo=None, tabela=None) -> dict:
+    """`tabela`: tabela SIDRA de onde o valor veio (a fonte_id pode agrupar varias)."""
     d = {"valor": valor, "unidade": unidade, "periodo": periodo, "fonte_id": fonte_id}
+    if tabela is not None:
+        d["tabela"] = str(tabela)
     if calculo:
         d["calculo"] = calculo
     return d
@@ -181,22 +184,22 @@ def montar_indicadores(ids: list[str], cache_dir: Path):
         pib_i, pop_i = pib.get(i), pop_pib.get(i)
         pc = per_capita(pib_i, pop_i)
         d = por_mun[i]
-        d["populacao"] = _ind(est.get(i), "habitantes", p[6579], "ibge_estimativa")
-        d["populacao_censo"] = _ind(pop_censo.get(i), "habitantes", p[4714], "ibge_censo")
-        d["area_km2"] = _ind(area.get(i), "km²", p[4714], "ibge_censo")
-        d["densidade"] = _ind(dens.get(i), "hab/km²", p[4714], "ibge_censo")
+        d["populacao"] = _ind(est.get(i), "habitantes", p[6579], "ibge_estimativa", tabela=6579)
+        d["populacao_censo"] = _ind(pop_censo.get(i), "habitantes", p[4714], "ibge_censo", tabela=4714)
+        d["area_km2"] = _ind(area.get(i), "km²", p[4714], "ibge_censo", tabela=4714)
+        d["densidade"] = _ind(dens.get(i), "hab/km²", p[4714], "ibge_censo", tabela=4714)
         d["pop_urbana_pct"] = _ind(
             pct, "%", p[9923], "ibge_censo",
-            "população urbana ÷ (urbana + rural) × 100")
+            "população urbana ÷ (urbana + rural) × 100", tabela=9923)
         for chave in FAIXAS:
             d[chave] = _ind(
                 faixa_val[chave].get(i), "habitantes", p[9514], "ibge_censo",
-                f"Soma das faixas quinquenais do Censo {p[9514]} (tabela 9514)")
-        d["homens"] = _ind(homens.get(i), "habitantes", p[9514], "ibge_censo")
-        d["mulheres"] = _ind(mulheres.get(i), "habitantes", p[9514], "ibge_censo")
+                f"Soma das faixas quinquenais do Censo {p[9514]} (tabela 9514)", tabela=9514)
+        d["homens"] = _ind(homens.get(i), "habitantes", p[9514], "ibge_censo", tabela=9514)
+        d["mulheres"] = _ind(mulheres.get(i), "habitantes", p[9514], "ibge_censo", tabela=9514)
         d["nivel_ocupacao_pct"] = _ind(
-            ocup.get(i), "%", p[10268], "ibge_censo_trabalho")
-        d["pib_mil"] = _ind(pib_i, "mil R$", ano_pib, "ibge_pib")
+            ocup.get(i), "%", p[10268], "ibge_censo_trabalho", tabela=10268)
+        d["pib_mil"] = _ind(pib_i, "mil R$", ano_pib, "ibge_pib", tabela=5938)
         d["pib_per_capita"] = _ind(
             pc, "R$/habitante", ano_pib, "ibge_pib",
             f"PIB {ano_pib} ÷ população {ano_pop} ({rotulo})")
