@@ -98,11 +98,38 @@ test("formatos", () => {
   assert.equal(fmtCompacto(1300000), "1,3 mi");
   assert.equal(fmtCompacto(950), "950");
   assert.equal(fmtNumero(1234567), "1.234.567");
-  assert.match(fmtMoeda(1234.5), /^R\$\s1\.234,50$/);
+  assert.equal(fmtMoeda(1234.5), "R$\u00a01.234,50");
   assert.equal(fmtPct(12.34), "12,3%");
   assert.equal(fmtIndicador({ valor: null, unidade: "habitantes", periodo: "2026", fonte_id: "ibge_estimativa" }).texto, "não divulgado");
   const i = fmtIndicador({ valor: 91082, unidade: "habitantes", periodo: "2026", fonte_id: "ibge_estimativa" });
   assert.equal(i.texto, "91.082");
   assert.equal(i.fonte, "IBGE · Estimativa 2026");
   assert.equal(fmtIndicador({ valor: 1, unidade: "%", periodo: "2022", fonte_id: "ibge_censo", calculo: "x" }).fonte, "IBGE · Censo 2022 · cálculo");
+});
+
+test("formatos nao mostram 0/NaN para dado ausente", () => {
+  for (const f of [fmtNumero, fmtCompacto, fmtMoeda, fmtPct]) {
+    for (const v of [null, undefined, NaN, Infinity, "abc"]) assert.equal(f(v), "não divulgado");
+  }
+  assert.equal(fmtIndicador({ valor: NaN, unidade: "%", periodo: "2022", fonte_id: "ibge_censo" }).texto, "não divulgado");
+  assert.equal(fmtIndicador({ valor: "x", unidade: "%", fonte_id: "ibge_censo" }).texto, "não divulgado");
+  assert.deepEqual(fmtIndicador(undefined), { texto: "não divulgado", fonte: "" });
+  assert.equal(fmtNumero(0), "0");
+});
+
+test("maisProximoCulturas: distancia conhecida e centros invalidos", () => {
+  const cult = { culturas_oficial: true, coops: {} };
+  // 1 grau de latitude ~ 111,19 km; 1 grau de longitude a 60 N ~ 55,6 km (detecta troca lon/lat)
+  const a = maisProximoCulturas("o", { o: { nome: "O", uf: "RS", centro: [0, 60], coops: {} }, c: { ...cult, nome: "C", uf: "RS", centro: [0, 61] } });
+  assert.ok(Math.abs(a.km - 111.19) < 1);
+  const b = maisProximoCulturas("o", { o: { nome: "O", uf: "RS", centro: [0, 60], coops: {} }, c: { ...cult, nome: "C", uf: "RS", centro: [1, 60] } });
+  assert.ok(Math.abs(b.km - 55.6) < 1);
+  const ms = {
+    o: { nome: "O", uf: "RS", centro: [0, 60], coops: {} },
+    x: { ...cult, nome: "X", uf: "RS" },
+    y: { ...cult, nome: "Y", uf: "RS", centro: [NaN, 1] },
+    c: { ...cult, nome: "C", uf: "RS", centro: [1, 60] },
+  };
+  assert.equal(maisProximoCulturas("o", ms).id, "c");
+  assert.equal(maisProximoCulturas("o", { o: { nome: "O", coops: {} }, c: ms.c }), null);
 });
