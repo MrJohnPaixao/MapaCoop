@@ -53,7 +53,8 @@ icons/                  ícones do app
 data/v2/                dados publicados (gerados pelo pipeline — não editar à mão)
 data/manual/            listas mantidas pelo autor (área oficial, fusões/renomeações)
 pipeline/               código Python que baixa, monta e valida os dados
-scripts/                atualizar_dados.py (gera data/v2), dados_mudaram.py (usado pela Action)
+scripts/                atualizar_dados.py (gera data/v2), dados_mudaram.py (usado pela Action),
+                        sw_hash.mjs (`npm run sw:hash`: atualiza HASH_SHELL em sw.js)
 tests/                  testes do pipeline (pytest) e do app (node --test)
 .github/workflows/      testes em PR/push e atualização mensal dos dados
 ```
@@ -130,10 +131,14 @@ Os mesmos testes rodam no GitHub em todo PR e push (`.github/workflows/testes.ym
 
 - **Dados novos**: o app abre sempre com o conjunto salvo e, em segundo plano, confere a
   `versao_dados` do `meta.json` no servidor. Se mudou, aparece "Nova versão dos dados
-  disponível — Atualizar"; o Service Worker baixa o conjunto novo inteiro, confere que os seis
-  arquivos são da mesma versão e só então o app recarrega. Nunca mistura dados antigos e novos.
-- **Código do app** (HTML, CSS, JS, ícones, fontes): é servido do cache. Ao alterar qualquer
-  um desses arquivos, **incremente `REVISAO_APP` em `sw.js`** para que os aparelhos baixem a
-  versão nova (aparece "Nova versão do app disponível — Atualizar").
+  disponível — Atualizar"; o Service Worker baixa da rede um conjunto novo inteiro (código do
+  app e dados), confere que os seis arquivos de dados são da mesma versão e só então o app
+  recarrega. Nunca mistura dados antigos e novos.
+- **Código do app** (HTML, CSS, JS, ícones, fontes): é servido do cache. `HASH_SHELL` em
+  `sw.js` é o hash do conteúdo desses arquivos: ao alterar qualquer um deles, rode
+  **`npm run sw:hash`** e faça commit do `sw.js` junto. Assim o `sw.js` muda, os aparelhos
+  instalam a versão nova e aparece "Nova versão do app disponível — Atualizar". Se esquecer,
+  o teste `tests/js/sw.test.js` falha (no CI também). Mudanças só em `data/v2` (como o PR
+  mensal) não entram no hash.
 - Ao criar um módulo novo em `js/`, acrescente-o a `APP_SHELL` em `sw.js` — o teste
   `tests/js/sw.test.js` falha se algum módulo importado ficar de fora.

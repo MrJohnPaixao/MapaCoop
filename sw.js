@@ -1,25 +1,28 @@
 // Service Worker — MapaCoop v2 (PWA offline)
 //
 // Caches (todos com prefixo "mapacoop-"):
-//   mapacoop-v2-<versao_dados>-app<REVISAO_APP>  app shell + os 6 arquivos de data/v2
-//                                                (um conjunto completo e consistente)
-//   mapacoop-v2-estado                           ponteiro { cache } para o conjunto atual
-//   mapacoop-v2-tiles                            basemap CARTO positron (cache-as-you-go)
+//   mapacoop-v2-<versao_dados>-<HASH_SHELL>  app shell + os 6 arquivos de data/v2
+//                                            (um conjunto completo e consistente)
+//   mapacoop-v2-estado                       ponteiro { cache } para o conjunto atual
+//   mapacoop-v2-tiles                        basemap CARTO positron (cache-as-you-go)
 // Qualquer outro "mapacoop-*" (inclusive os da v1: mapacoop-lusystem-v7,
 // mapacoop-tiles-v1) é apagado na ativação.
 //
 // Protocolo de atualização:
-//   * App shell: cache-first. Ao mudar qualquer arquivo do shell, incremente
-//     REVISAO_APP — o sw.js muda de bytes, o navegador instala este SW, que monta
-//     um conjunto novo; a página recebe "controllerchange" e oferece "Atualizar".
+//   * App shell: cache-first. HASH_SHELL é o hash do conteúdo dos arquivos de
+//     APP_SHELL (gerado por `npm run sw:hash`; tests/js/sw.test.js falha se estiver
+//     desatualizado). Mudou o shell → muda o sw.js → o navegador instala este SW,
+//     que monta um conjunto novo; a página recebe "controllerchange" e oferece
+//     "Atualizar".
 //   * Dados: a página lê data/v2/* do conjunto atual (stale) e o SW revalida só o
 //     meta.json na rede. Se versao_dados mudou, envia {tipo:"dados-novos", versao}.
 //     A página, ao tocar "Atualizar", envia {tipo:"atualizar-dados"}; o SW monta um
-//     conjunto NOVO inteiro (rede, cache:"reload"), confere que os 6 arquivos têm a
+//     conjunto NOVO inteiro — shell e dados — da rede (cache:"reload"), confere que os 6 arquivos têm a
 //     mesma versao_dados, troca o ponteiro e responde {tipo:"dados-prontos"} (ou
 //     {tipo:"dados-erro"}). Só então a página recarrega. Nunca há mistura.
 
-const REVISAO_APP = 1;
+// Gerado por `npm run sw:hash` (não editar à mão).
+const HASH_SHELL = "c9c3a089c284";
 const PREFIXO = "mapacoop-";
 const CACHE_ESTADO = "mapacoop-v2-estado";
 const CACHE_TILES = "mapacoop-v2-tiles";
@@ -67,7 +70,7 @@ const APP_SHELL = [
 ];
 
 function nomeCache(versao) {
-  return `mapacoop-v2-${versao}-app${REVISAO_APP}`;
+  return `mapacoop-v2-${versao}-${HASH_SHELL}`;
 }
 
 // Lista do pré-cache (função pura; exportada para os testes em Node).
@@ -78,6 +81,7 @@ function listaPrecache(versao) {
 
 globalThis.listaPrecache = listaPrecache;
 globalThis.nomeCacheMapaCoop = nomeCache;
+globalThis.APP_SHELL_MAPACOOP = APP_SHELL;
 
 // ------------------------------------------------------------------------
 // Daqui para baixo só roda dentro de um Service Worker de verdade.
@@ -135,34 +139,35 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     }
   }
 
-  // Monta um conjunto completo para `versao`. Shell e dados vêm da rede
-  // (cache:"reload"), a não ser que `shellDe` indique um cache de onde copiar o shell.
-  async function montarConjunto(versao, shellDe) {
+  // Monta um conjunto completo para `versao`: shell e dados, tudo da rede
+  // (cache:"reload"). Nunca escreve no conjunto em uso: se o nome coincide com o
+  // atual (mesma versão de dados e mesmo HASH_SHELL), o conteúdo é o mesmo e nada
+  // é refeito. Qualquer falha descarta o que foi montado.
+  async function montarConjunto(versao) {
     const nome = nomeCache(versao);
-    const temp = `${nome}-montando`;
-    await caches.delete(temp);
-    const cache = await caches.open(temp);
-    const origem = shellDe ? await caches.open(shellDe) : null;
+    const atual = await lerPonteiro();
+    if (nome === atual) return nome;
+    const temp = `${nome}-montando-${Date.now()}`;
     try {
+      const cache = await caches.open(temp);
       await Promise.all(listaPrecache(versao).map(async (rel) => {
         const url = urlAbs(rel);
-        const copiado = origem && !DADOS.has(url) ? await origem.match(url) : null;
-        if (copiado) return cache.put(url, copiado);
         const r = await fetch(new Request(url, { cache: "reload" }));
         if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
         return cache.put(url, r);
       }));
       await conferirDados(cache, versao);
+      // Copia o conjunto conferido para o nome definitivo (que não está em uso).
+      await caches.delete(nome);
+      const final = await caches.open(nome);
+      for (const req of await cache.keys()) await final.put(req, await cache.match(req));
+      return nome;
     } catch (err) {
-      await caches.delete(temp); // conjunto incompleto ou inconsistente: descarta
+      await caches.delete(nome); // incompleto ou inconsistente: descarta
       throw err;
+    } finally {
+      await caches.delete(temp);
     }
-    // Copia o conjunto conferido para o nome definitivo.
-    await caches.delete(nome);
-    const final = await caches.open(nome);
-    for (const req of await cache.keys()) await final.put(req, await cache.match(req));
-    await caches.delete(temp);
-    return nome;
   }
 
   async function limparAntigos() {
@@ -196,7 +201,7 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
   self.addEventListener("install", (e) => {
     e.waitUntil((async () => {
       const versao = await versaoNaRede();
-      const nome = await montarConjunto(versao, null);
+      const nome = await montarConjunto(versao);
       await gravarPonteiro(nome);
       await self.skipWaiting(); // a página já carregou tudo na abertura; troca é segura
     })());
@@ -213,21 +218,31 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
   self.addEventListener("message", (e) => {
     if (!e.data || e.data.tipo !== "atualizar-dados") return;
     const responder = (msg) => (e.source ? e.source.postMessage(msg) : avisar(msg));
-    e.waitUntil((async () => {
+    e.waitUntil(atualizarDados().then(
+      (versao) => responder({ tipo: "dados-prontos", versao }),
+      (err) => responder({ tipo: "dados-erro", erro: String(err && err.message || err) })));
+  });
+
+  // Uma atualização por vez: várias abas pedindo compartilham a mesma promessa.
+  let atualizando = null;
+  function atualizarDados() {
+    if (atualizando) return atualizando;
+    atualizando = (async () => {
       try {
         const atual = await lerPonteiro();
         const remota = await versaoNaRede();
         if (!atual || remota !== (await versaoDoCache(atual))) {
-          const nome = await montarConjunto(remota, atual);
+          const nome = await montarConjunto(remota);
           await gravarPonteiro(nome);
           await limparAntigos();
         }
-        await responder({ tipo: "dados-prontos", versao: remota });
-      } catch (err) {
-        await responder({ tipo: "dados-erro", erro: String(err && err.message || err) });
+        return remota;
+      } finally {
+        atualizando = null;
       }
-    })());
-  });
+    })();
+    return atualizando;
+  }
 
   async function doConjunto(url) {
     const atual = await lerPonteiro();
@@ -246,7 +261,7 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
         const salvo = await cache.match(req);
         if (salvo) return salvo;
         const r = await fetch(req);
-        if (r.ok) cache.put(req, r.clone());
+        if (r.ok) e.waitUntil(cache.put(req, r.clone()).catch(() => {}));
         return r;
       })());
       return;

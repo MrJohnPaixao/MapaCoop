@@ -3,18 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, posix } from "node:path";
-import vm from "node:vm";
+import { carregarSw, arquivosShell, calcularHash, RE_HASH } from "../../scripts/sw_hash.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ler = (rel) => readFileSync(join(RAIZ, rel), "utf8");
 
-// Carrega o sw.js num contexto isolado (sem `self`): só as funções puras rodam.
-function carregarSw() {
-  const ctx = vm.createContext({ URL, console });
-  vm.runInContext(ler("sw.js"), ctx, { filename: "sw.js" });
-  return ctx;
-}
-
+// carregarSw roda o sw.js num contexto isolado (sem `self`): só as funções puras rodam.
 const sw = carregarSw();
 const lista = sw.listaPrecache("2026-12-10");
 const norm = new Set(lista.map((u) => u.replace(/^\.\//, "")));
@@ -75,6 +69,17 @@ test("inclui todo arquivo local referenciado por index.html e pelos ícones do m
   for (const r of refs) assert.ok(norm.has(r.replace(/^\.\//, "")), `faltou ${r} no precache`);
 });
 
-test("nome do cache usa o prefixo mapacoop-v2-<versao_dados>", () => {
-  assert.match(sw.nomeCacheMapaCoop("2026-12-10"), /^mapacoop-v2-2026-12-10(-|$)/);
+test("nome do cache usa o prefixo mapacoop-v2-<versao_dados> e o HASH_SHELL", () => {
+  const hash = RE_HASH.exec(ler("sw.js"))[1];
+  assert.equal(sw.nomeCacheMapaCoop("2026-12-10"), `mapacoop-v2-2026-12-10-${hash}`);
+});
+
+test("HASH_SHELL em sw.js confere com o conteúdo do app shell (rode `npm run sw:hash`)", () => {
+  const arquivos = arquivosShell(sw);
+  assert.ok(arquivos.includes("index.html") && arquivos.includes("js/app.js"));
+  assert.ok(arquivos.every((a) => !a.startsWith("data/")), "data/v2 não entra no hash do shell");
+  const gravado = RE_HASH.exec(ler("sw.js"))?.[1];
+  assert.match(gravado || "", /^[0-9a-f]{12}$/, "HASH_SHELL ausente em sw.js");
+  assert.equal(gravado, calcularHash(arquivos),
+    "app shell mudou e HASH_SHELL está desatualizado: rode `npm run sw:hash` e faça commit do sw.js");
 });
