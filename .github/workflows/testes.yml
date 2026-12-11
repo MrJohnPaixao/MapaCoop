@@ -1,0 +1,41 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main, v2]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci
+
+      - name: Testes Python
+        run: pytest -m "not rede"
+
+      - name: Testes JS
+        run: |
+          if [ -d tests/js ]; then
+            npm run test:js
+          else
+            echo "tests/js ainda não existe; pulando testes JS."
+          fi

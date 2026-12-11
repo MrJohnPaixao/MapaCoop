@@ -1,0 +1,114 @@
+name: Atualizar dados
+
+on:
+  schedule:
+    - cron: "0 9 5 * *" # dia 5, 09:00 UTC = 06:00 BRT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci
+
+      # Só a malha do IBGE (estável, ~100 MB) é cacheada.
+      # SIDRA e BCB nunca: dados frescos a cada execução.
+      - name: Cache das malhas do IBGE
+        uses: actions/cache@v4
+        with:
+          path: .cache/malhas
+          key: malhas-ibge-2025-v1
+
+      - name: Testes
+        run: pytest -m "not rede"
+
+      - name: Gerar dados
+        run: |
+          rm -rf .cache/sidra
+          python scripts/atualizar_dados.py --relatorio relatorio.md
+
+      - name: Verificar mudanças e falhas
+        id: estado
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          from datetime import datetime, timezone
+
+          IGNORAR = {"gerado_em", "consultado_em"}
+
+          def limpar(o):
+              if isinstance(o, dict):
+                  return {k: limpar(v) for k, v in o.items() if k not in IGNORAR}
+              if isinstance(o, list):
+                  return [limpar(v) for v in o]
+              return o
+
+          def git(*args):
+              return subprocess.run(["git", *args], check=True, capture_output=True,
+                                    text=True).stdout
+
+          linhas = [l for l in git("status", "--porcelain", "data/v2").splitlines() if l.strip()]
+          mudou = bool(linhas)
+          if mudou and all(l[3:].strip() == "data/v2/meta.json" and l[:2].strip() == "M"
+                           for l in linhas):
+              antigo = json.loads(git("show", "HEAD:data/v2/meta.json"))
+              with open("data/v2/meta.json", encoding="utf-8") as f:
+                  novo = json.load(f)
+              if limpar(antigo) == limpar(novo):
+                  subprocess.run(["git", "checkout", "--", "data/v2"], check=True)
+                  mudou = False
+
+          with open("falhas.json", encoding="utf-8") as f:
+              falhas = json.load(f)
+
+          saidas = {
+              "mudou": str(mudou).lower(),
+              "draft": str(bool(falhas)).lower(),
+              "mes": datetime.now(timezone.utc).strftime("%Y-%m"),
+          }
+          print(saidas)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              for k, v in saidas.items():
+                  out.write(f"{k}={v}\n")
+          PY
+
+      - name: Sem mudanças
+        if: steps.estado.outputs.mudou != 'true'
+        run: echo "Dados inalterados (exceto carimbos de data); nada a fazer."
+
+      - name: Abrir PR
+        if: steps.estado.outputs.mudou == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: data/v2
+          branch: dados/atualizacao-mensal
+          delete-branch: true
+          commit-message: "Dados: atualização mensal ${{ steps.estado.outputs.mes }}"
+          title: "Dados: atualização ${{ steps.estado.outputs.mes }}"
+          body-path: relatorio.md
+          labels: dados
+          draft: ${{ steps.estado.outputs.draft == 'true' }}
