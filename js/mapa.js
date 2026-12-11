@@ -14,10 +14,10 @@ const PREFIXO_BASE = "base-";
 
 const TOKENS_PADRAO = {
   "--mapa-fundo": "#BCCBD9",
-  "--mapa-terra": "#ECEADF",
+  "--mapa-terra": "#F1EFE6",
   "--mapa-uf-linha": "#A3AC9C",
-  "--mapa-municipio": "#F9F8F2",
-  "--mapa-divisa": "#D5D9CC",
+  "--mapa-municipio": "#E4E9DA",
+  "--mapa-divisa": "#FFFFFF",
   "--sicredi-verde": "#64C832",
   "--sicredi-verde-escuro": "#146E37",
   "--sicredi-verde-claro": "#B9E4A0",
@@ -265,7 +265,7 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       layout: { "line-join": "round" },
       paint: {
         "line-color": tk["--mapa-divisa"],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 12, 1.2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 8, 0.9, 12, 1.6],
       },
     });
     map.addLayer({
