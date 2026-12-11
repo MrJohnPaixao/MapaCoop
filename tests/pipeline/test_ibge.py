@@ -123,3 +123,45 @@ def test_rede_passos(tmp_path):
     assert d["populacao"]["periodo"] >= "2025" and d["populacao"]["valor"] > 100000
     assert d["pib_per_capita"]["valor"] > 10000
     assert fontes["ibge_pib"]["consultado_em"]
+
+
+def test_calculos_com_entrada_ausente():
+    assert ibge.per_capita(None, 100) is None
+    assert ibge.per_capita(5, None) is None
+    assert ibge.per_capita(5, 0) is None
+    assert ibge.per_capita(5, 1000) == 5.0
+    assert ibge.pct_urbana(None, 3) is None
+    assert ibge.pct_urbana(3, None) is None
+    assert ibge.pct_urbana(0, 0) is None
+    assert ibge.pct_urbana(0, 5) == 0.0
+
+
+def test_faixas_etarias_declaram_calculo(sidra, tmp_path):
+    d = ibge.montar_indicadores(IDS, tmp_path)[0]["3147907"]
+    for k in ("pop_0_14", "pop_15_64", "pop_65_mais"):
+        assert "Soma das faixas" in d[k]["calculo"] and "9514" in d[k]["calculo"]
+
+
+def test_cache_corrompido_e_refeito(tmp_path, monkeypatch):
+    monkeypatch.setattr(ibge, "_get_json", lambda url: [{}, {"D1C": "1", "V": "5"}])
+    monkeypatch.setattr(ibge.time, "sleep", lambda s: None)
+    ibge.buscar_sidra("/t/1/n6/{ids}", ["1"], tmp_path)
+    arq = next(tmp_path.glob("*.json"))
+    arq.write_text("{quebrado", encoding="utf-8")
+    assert len(ibge.buscar_sidra("/t/1/n6/{ids}", ["1"], tmp_path)) == 1
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_http_4xx_nao_tenta_de_novo(monkeypatch):
+    import urllib.error
+    n = []
+
+    def abrir(req, timeout=0):
+        n.append(1)
+        raise urllib.error.HTTPError("u", 404, "nf", {}, None)
+
+    monkeypatch.setattr(ibge.urllib.request, "urlopen", abrir)
+    monkeypatch.setattr(ibge.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        ibge._get_json("http://x")
+    assert len(n) == 1

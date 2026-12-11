@@ -1,6 +1,7 @@
 """Indicadores municipais do IBGE via SIDRA, sempre no periodo mais recente."""
 import hashlib
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -36,6 +37,11 @@ def _get_json(url: str):
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.load(resp)
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500:
+                raise RuntimeError(f"HTTP {e.code} em {url}") from e
+            ultimo = e
+            time.sleep(1.0 * 2 ** tentativa)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             ultimo = e
             time.sleep(1.0 * 2 ** tentativa)
@@ -52,8 +58,20 @@ def valor_sidra(v) -> float | None:
 
 
 def _contagem(v) -> float | None:
-    """Em tabelas de contagem, "-" significa zero (nao se aplica)."""
+    """Em tabelas de contagem, "-" e zero absoluto."""
     return 0.0 if v == "-" else valor_sidra(v)
+
+
+def pct_urbana(u, r) -> float | None:
+    if u is None or r is None or u + r == 0:
+        return None
+    return u / (u + r) * 100
+
+
+def per_capita(pib_mil, pop) -> float | None:
+    if pib_mil is None or not pop:
+        return None
+    return pib_mil * 1000 / pop
 
 
 def periodos(tabela: int) -> list[str]:
@@ -73,11 +91,17 @@ def buscar_sidra(caminho: str, ids: list[str], cache_dir: Path, lote: int = 100)
     for i in range(0, len(ids), lote):
         url = SIDRA + caminho.replace("{ids}", ",".join(ids[i:i + lote]))
         arq = cache_dir / (hashlib.sha1(url.encode()).hexdigest() + ".json")
+        dados = None
         if arq.exists():
-            dados = json.loads(arq.read_text(encoding="utf-8"))
-        else:
+            try:
+                dados = json.loads(arq.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                dados = None  # cache corrompido: rebaixa
+        if dados is None:
             dados = _get_json(url)
-            arq.write_text(json.dumps(dados), encoding="utf-8")
+            tmp = arq.with_suffix(".tmp")
+            tmp.write_text(json.dumps(dados), encoding="utf-8")
+            os.replace(tmp, arq)
             time.sleep(SLEEP)
         linhas.extend(dados[1:])
     return linhas
@@ -125,7 +149,7 @@ def montar_indicadores(ids: list[str], cache_dir: Path):
         for k, d in faixas.items()
     }
 
-    # 9923: "-" = municipio 100% urbano ou 100% rural, conta como zero
+    # 9923: "-" = zero absoluto (municipio 100% urbano ou 100% rural)
     urb: dict[str, dict[str, float | None]] = {"1": {}, "2": {}}
     for r in pedir(9923, f"/v/93/p/{p[9923]}/c1/1,2"):
         urb[r["D4C"]][r["D1C"]] = _contagem(r["V"])
@@ -142,9 +166,9 @@ def montar_indicadores(ids: list[str], cache_dir: Path):
 
     for i in ids:
         u, r = urb["1"].get(i), urb["2"].get(i)
-        pct = None if u is None or r is None or u + r == 0 else u / (u + r) * 100
+        pct = pct_urbana(u, r)
         pib_i, pop_i = pib.get(i), pop_pib.get(i)
-        pc = pib_i * 1000 / pop_i if pib_i is not None and pop_i else None
+        pc = per_capita(pib_i, pop_i)
         d = por_mun[i]
         d["populacao"] = _ind(est.get(i), "habitantes", p[6579], "ibge_estimativa")
         d["populacao_censo"] = _ind(pop_censo.get(i), "habitantes", p[4714], "ibge_censo")
@@ -154,7 +178,9 @@ def montar_indicadores(ids: list[str], cache_dir: Path):
             pct, "%", p[9923], "ibge_censo",
             "população urbana ÷ (urbana + rural) × 100")
         for chave in FAIXAS:
-            d[chave] = _ind(faixa_val[chave].get(i), "habitantes", p[9514], "ibge_censo")
+            d[chave] = _ind(
+                faixa_val[chave].get(i), "habitantes", p[9514], "ibge_censo",
+                f"Soma das faixas quinquenais do Censo {p[9514]} (tabela 9514)")
         d["homens"] = _ind(homens.get(i), "habitantes", p[9514], "ibge_censo")
         d["mulheres"] = _ind(mulheres.get(i), "habitantes", p[9514], "ibge_censo")
         d["nivel_ocupacao_pct"] = _ind(
