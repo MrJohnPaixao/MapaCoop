@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste manual — mapa.js</title>
+  <link rel="stylesheet" href="../../lib/maplibre-gl.css">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <style>
+    html, body { margin: 0; height: 100%; }
+    #mapa { position: absolute; inset: 0; }
+    #ctl { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; gap: 4px; flex-wrap: wrap; font: 12px system-ui; }
+  </style>
+  <script src="../../lib/maplibre-gl.js"></script>
+</head>
+<body>
+  <div id="mapa"></div>
+  <div id="ctl">
+    <button data-r="mg-oeste">mg-oeste</button>
+    <button data-r="mg-leste">mg-leste</button>
+    <button data-r="rs">rs</button>
+    <button data-r="tudo">tudo</button>
+    <button id="outras">outras coops</button>
+    <button id="limpar">limpar foco</button>
+  </div>
+  <script type="module">
+    import { carregarDados } from "../../js/dados.js";
+    import { criarMapa } from "../../js/mapa.js";
+    // dados.js usa caminho relativo "data/v2/": a página está em tests/manual/.
+    const fetchRaiz = (url) => fetch("../../" + url);
+    const dados = await carregarDados(fetchRaiz);
+    const mapa = criarMapa(document.getElementById("mapa"), dados, {
+      aoTocarMunicipio(id) {
+        console.log("tocou", id, dados.municipios[id]?.nome);
+        mapa.focar(id);
+        mapa.destacarCoops(Object.keys(dados.municipios[id]?.coops || {}));
+      },
+    });
+    window.mapa = mapa;
+    mapa.focar("3128709");
+    let outras = false;
+    document.getElementById("outras").onclick = () => mapa.mostrarOutrasCoops((outras = !outras));
+    document.getElementById("limpar").onclick = () => mapa.limparFoco();
+    document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => mapa.enquadrar(b.dataset.r)));
+  </script>
+</body>
+</html>
