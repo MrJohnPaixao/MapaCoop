@@ -54,51 +54,35 @@ jobs:
       - name: Verificar mudanças e falhas
         id: estado
         run: |
-          python - <<'PY'
-          import json, os, subprocess, sys
-          from datetime import datetime, timezone
+          mudou=$(python scripts/dados_mudaram.py)
+          draft=$(python -c "import json;print('true' if json.load(open('falhas.json', encoding='utf-8')) else 'false')")
+          {
+            echo "mudou=$mudou"
+            echo "draft=$draft"
+            echo "mes=$(date -u +%Y-%m)"
+          } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
-          IGNORAR = {"gerado_em", "consultado_em"}
-
-          def limpar(o):
-              if isinstance(o, dict):
-                  return {k: limpar(v) for k, v in o.items() if k not in IGNORAR}
-              if isinstance(o, list):
-                  return [limpar(v) for v in o]
-              return o
-
-          def git(*args):
-              return subprocess.run(["git", *args], check=True, capture_output=True,
-                                    text=True).stdout
-
-          linhas = [l for l in git("status", "--porcelain", "data/v2").splitlines() if l.strip()]
-          mudou = bool(linhas)
-          if mudou and all(l[3:].strip() == "data/v2/meta.json" and l[:2].strip() == "M"
-                           for l in linhas):
-              antigo = json.loads(git("show", "HEAD:data/v2/meta.json"))
-              with open("data/v2/meta.json", encoding="utf-8") as f:
-                  novo = json.load(f)
-              if limpar(antigo) == limpar(novo):
-                  subprocess.run(["git", "checkout", "--", "data/v2"], check=True)
-                  mudou = False
-
-          with open("falhas.json", encoding="utf-8") as f:
-              falhas = json.load(f)
-
-          saidas = {
-              "mudou": str(mudou).lower(),
-              "draft": str(bool(falhas)).lower(),
-              "mes": datetime.now(timezone.utc).strftime("%Y-%m"),
-          }
-          print(saidas)
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              for k, v in saidas.items():
-                  out.write(f"{k}={v}\n")
-          PY
+      - name: Anexar relatório de falhas
+        if: steps.estado.outputs.mudou != 'true' && steps.estado.outputs.draft == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-falhas
+          path: |
+            relatorio.md
+            falhas.json
 
       - name: Sem mudanças
         if: steps.estado.outputs.mudou != 'true'
-        run: echo "Dados inalterados (exceto carimbos de data); nada a fazer."
+        run: |
+          if [ "${{ steps.estado.outputs.draft }}" = "true" ]; then
+            echo "::error::Dados inalterados, mas há falhas em falhas.json (veja o artefato relatorio-falhas)."
+            exit 1
+          fi
+          echo "Dados inalterados (exceto carimbos de data); nada a fazer."
+
+      # Nota: PRs criados com o GITHUB_TOKEN padrão não disparam testes.yml.
+      # É esperado: o pytest já roda neste job antes de gerar os dados.
 
       - name: Abrir PR
         if: steps.estado.outputs.mudou == 'true'
