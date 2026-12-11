@@ -53,7 +53,8 @@ icons/                  ícones do app
 data/v2/                dados publicados (gerados pelo pipeline — não editar à mão)
 data/manual/            listas mantidas pelo autor (área oficial, fusões/renomeações)
 pipeline/               código Python que baixa, monta e valida os dados
-scripts/                atualizar_dados.py (gera data/v2), dados_mudaram.py (usado pela Action),
+scripts/                atualizar_dados.py (gera data/v2), dados_mudaram.py e registrar_falha.py
+                        (usados pela Action),
                         sw_hash.mjs (`npm run sw:hash`: atualiza HASH_SHELL em sw.js)
 tests/                  testes do pipeline (pytest) e do app (node --test)
 .github/workflows/      testes em PR/push e atualização mensal dos dados
@@ -71,6 +72,31 @@ tests/                  testes do pipeline (pytest) e do app (node --test)
   `data/manual/culturas_area_oficial.json`.
 
 Cada número no painel mostra, ao toque, a tabela, o período e a data da consulta.
+
+## Formato de `data/v2` (contrato com o app)
+
+Seis arquivos JSON — `meta`, `municipios`, `cooperativas`, `geo-municipios`, `geo-contexto`,
+`geo-areas` — todos com o mesmo `versao_dados`. O app recusa um conjunto com versões
+misturadas.
+
+- **`versao_dados`**: `"AAAA-MM-DD.<6 hex>"` (ex.: `2026-12-10.689397`) — a data da geração e
+  os 6 primeiros dígitos de um hash SHA-256 do conteúdo dos seis arquivos, sem os carimbos
+  `versao_dados`, `gerado_em` e `consultado_em`. Dois conjuntos gerados no mesmo dia só têm a
+  mesma versão se o conteúdo for idêntico. O app mostra só a data ("dados de 10/12/2026").
+- **`meta.json`**: `gerado_em` e `fontes` — `{fonte_id: {nome, tabela, url, periodo,
+  consultado_em}}`. Uma fonte pode agrupar várias tabelas (ex.: `ibge_censo` = 4714, 9514,
+  9923).
+- **`municipios.json`** → `municipios[id7]`: `nome`, `uf`, `centro`, `bbox`, `vizinhos`,
+  `coops` (`{cnpj8: nº de PAs}`), `culturas_oficial`, `regiao_culturas` e `ind`.
+- **Indicador** (`ind[chave]`): `{valor, unidade, periodo, fonte_id, tabela?, calculo?}`.
+  `valor` é `null` quando o IBGE não divulga. `tabela` (opcional) é a tabela SIDRA de onde o
+  número veio de fato; a folha "Fonte do dado" mostra e linka essa tabela
+  (`https://sidra.ibge.gov.br/tabela/<tabela>`) e, sem ela, usa `meta.fontes[fonte_id]`.
+  Indicadores que combinam tabelas (PIB per capita) não têm `tabela` e trazem `calculo`.
+- **`cooperativas.json`** → `cooperativas[cnpj8]`: `nome`, `nome_curto`, `cor`, `ufs`,
+  `n_pacs`, `municipios`, `area_oficial` (lista só para a Culturas).
+- **`geo-*.json`**: GeoJSON. `geo-areas` tem um polígono dissolvido por (`cnpj`, `tipo`),
+  com `tipo` = `pacs` (municípios com agência) ou `oficial` (área oficial da Culturas).
 
 ## Atualizar os dados (pipeline)
 
@@ -92,8 +118,13 @@ O script gera `data/v2/*.json`, `relatorio.md` (resumo das mudanças) e `falhas.
 
 A Action **Atualizar dados** (`.github/workflows/atualizar-dados.yml`) roda todo dia 5 (e pode
 ser disparada à mão em *Actions → Atualizar dados → Run workflow*). Ela roda os testes, gera os
-dados e, se algo mudou, **abre um PR** com o `relatorio.md` na descrição. Se alguma validação
-falhar, o PR é aberto como **rascunho (draft)** — revise antes de aprovar.
+dados, roda os testes JS contra os dados novos e, se algo mudou, **abre um PR** com o
+`relatorio.md` na descrição. Se alguma validação ou os testes JS falharem, o PR é aberto como
+**rascunho (draft)** — revise antes de aprovar.
+
+> **Feche ou faça o merge do PR do mês anterior antes da próxima execução.** Com o PR ainda
+> aberto, a Action só atualiza o branch `dados/atualizacao-mensal`: o PR continua no estado em
+> que estava e **não** vira rascunho, mesmo que agora haja falhas.
 
 Configuração única no GitHub, necessária para a Action conseguir abrir o PR:
 **Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"**.
@@ -125,7 +156,11 @@ pytest -m "not rede"   # pipeline (sem acessar a internet)
 npm run test:js        # lógica do app e do Service Worker
 ```
 
-Os mesmos testes rodam no GitHub em todo PR e push (`.github/workflows/testes.yml`).
+No GitHub, `.github/workflows/testes.yml` roda as duas suítes em PRs abertos por pessoas e
+em push para `main`/`v2`. O PR mensal de dados é aberto pela Action com o `GITHUB_TOKEN` e,
+por isso, **não** dispara esse workflow; em compensação, `atualizar-dados.yml` roda o pytest
+antes de gerar os dados e `npm run test:js` depois (contra o `data/v2` novo) — uma falha nos
+testes JS deixa o PR como rascunho.
 
 ## Atualizações do app (Service Worker)
 

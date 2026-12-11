@@ -51,6 +51,21 @@ jobs:
           rm -rf .cache/sidra
           python scripts/atualizar_dados.py --relatorio relatorio.md
 
+      # Testes JS contra o data/v2 recém-gerado (as dependências npm já vieram do
+      # `npm ci` em "Instalar dependências"). Falha aqui não derruba o job: vira
+      # uma entrada em falhas.json, e o PR sai como rascunho (igual à validação).
+      - name: Testes JS com os dados novos
+        run: |
+          if npm run test:js > testes-js.log 2>&1; then
+            cat testes-js.log
+          else
+            cat testes-js.log
+            echo "::warning::npm run test:js falhou com os dados novos; o PR será rascunho."
+            python scripts/registrar_falha.py testes_js \
+              "npm run test:js falhou com os dados novos (trecho do log abaixo)." \
+              --relatorio relatorio.md --log testes-js.log
+          fi
+
       - name: Verificar mudanças e falhas
         id: estado
         run: |
@@ -71,6 +86,7 @@ jobs:
           path: |
             relatorio.md
             falhas.json
+            testes-js.log
 
       - name: Sem mudanças
         if: steps.estado.outputs.mudou != 'true'
@@ -82,7 +98,10 @@ jobs:
           echo "Dados inalterados (exceto carimbos de data); nada a fazer."
 
       # Nota: PRs criados com o GITHUB_TOKEN padrão não disparam testes.yml.
-      # É esperado: o pytest já roda neste job antes de gerar os dados.
+      # É esperado: o pytest roda neste job antes de gerar os dados e os testes JS
+      # rodam depois, contra os dados novos.
+      # O "draft" só vale ao CRIAR o PR: se o PR do mês anterior ainda estiver
+      # aberto, a action só atualiza o branch e não o converte em rascunho.
 
       - name: Abrir PR
         if: steps.estado.outputs.mudou == 'true'
