@@ -1,0 +1,65 @@
+/* MapaCoop v2 - tokens visuais (direção C · Híbrido) */
+/* Verdes Sicredi amostrados de marca sicredi/RGB/HORIZONTAL_PREFERENCIAL_COLORIDA_RGB.png
+   (cores dominantes não-brancas): #64C832 (verde claro da marca), #146E37 (verde escuro). */
+
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/orbitron-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/exo2-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700; /* fonte variável: um arquivo para todos os pesos */
+  font-display: swap;
+  src: url("../fonts/inter-var.woff2") format("woff2");
+}
+
+:root {
+  /* Sicredi / Culturas */
+  --sicredi-verde: #64C832;
+  --sicredi-verde-escuro: #146E37;
+  --sicredi-verde-claro: #CEEFBE; /* verde + ~35% de luminosidade (preenchimento no mapa) */
+  --sicredi-verde-texto: #357F1A; /* fundo de texto branco: contraste 5.0:1 com #FFFFFF */
+
+  /* Lu System (painel/busca escuros) */
+  --lu-bg: #0A0F1E;
+  --lu-card: #0D1830;
+  --lu-mid: #132040;
+  --lu-lima: #C8FF00;
+  --lu-muted: #8A9CB5;
+
+  /* Mapa claro */
+  --mapa-fundo: #E9EDE7;
+  --mapa-municipio: #DCE2D8;
+  --mapa-divisa: #FFFFFF;
+  --alerta: #F7B500;
+
+  /* Espaço */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+
+  /* Raios */
+  --raio-sm: 8px;
+  --raio-md: 14px;
+  --raio-lg: 22px;
+  --raio-pill: 999px;
+
+  /* Tipografia */
+  --fonte-display: "Orbitron", system-ui, sans-serif;
+  --fonte-alt: "Exo 2", system-ui, sans-serif;
+  --fonte-corpo: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

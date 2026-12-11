@@ -1,0 +1,9 @@
+
+.superpowers/
+
+node_modules/
+.cache/
+relatorio.md
+falhas.json
+testes-js.log
+__pycache__/

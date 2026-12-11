@@ -1,0 +1,117 @@
+name: Atualizar dados
+
+on:
+  schedule:
+    - cron: "0 9 5 * *" # dia 5, 09:00 UTC = 06:00 BRT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci
+
+      # Só a malha do IBGE (estável, ~100 MB) é cacheada.
+      # SIDRA e BCB nunca: dados frescos a cada execução.
+      - name: Cache das malhas do IBGE
+        uses: actions/cache@v4
+        with:
+          path: .cache/malhas
+          key: malhas-ibge-2025-v1
+
+      - name: Testes
+        run: pytest -m "not rede"
+
+      - name: Gerar dados
+        run: |
+          rm -rf .cache/sidra
+          python scripts/atualizar_dados.py --relatorio relatorio.md
+
+      # Testes JS contra o data/v2 recém-gerado (as dependências npm já vieram do
+      # `npm ci` em "Instalar dependências"). Falha aqui não derruba o job: vira
+      # uma entrada em falhas.json, e o PR sai como rascunho (igual à validação).
+      - name: Testes JS com os dados novos
+        run: |
+          if npm run test:js > testes-js.log 2>&1; then
+            cat testes-js.log
+          else
+            cat testes-js.log
+            echo "::warning::npm run test:js falhou com os dados novos; o PR será rascunho."
+            python scripts/registrar_falha.py testes_js \
+              "npm run test:js falhou com os dados novos (trecho do log abaixo)." \
+              --relatorio relatorio.md --log testes-js.log
+          fi
+
+      - name: Verificar mudanças e falhas
+        id: estado
+        run: |
+          mudou=$(python scripts/dados_mudaram.py)
+          draft=$(python -c "import json;print('true' if json.load(open('falhas.json', encoding='utf-8')) else 'false')")
+          {
+            echo "mudou=$mudou"
+            echo "draft=$draft"
+            echo "mes=$(date -u +%Y-%m)"
+          } >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - name: Anexar relatório de falhas
+        if: steps.estado.outputs.mudou != 'true' && steps.estado.outputs.draft == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-falhas
+          path: |
+            relatorio.md
+            falhas.json
+            testes-js.log
+
+      - name: Sem mudanças
+        if: steps.estado.outputs.mudou != 'true'
+        run: |
+          if [ "${{ steps.estado.outputs.draft }}" = "true" ]; then
+            echo "::error::Dados inalterados, mas há falhas em falhas.json (veja o artefato relatorio-falhas)."
+            exit 1
+          fi
+          echo "Dados inalterados (exceto carimbos de data); nada a fazer."
+
+      # Nota: PRs criados com o GITHUB_TOKEN padrão não disparam testes.yml.
+      # É esperado: o pytest roda neste job antes de gerar os dados e os testes JS
+      # rodam depois, contra os dados novos.
+      # O "draft" só vale ao CRIAR o PR: se o PR do mês anterior ainda estiver
+      # aberto, a action só atualiza o branch e não o converte em rascunho.
+
+      - name: Abrir PR
+        if: steps.estado.outputs.mudou == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: data/v2
+          branch: dados/atualizacao-mensal
+          delete-branch: true
+          commit-message: "Dados: atualização mensal ${{ steps.estado.outputs.mes }}"
+          title: "Dados: atualização ${{ steps.estado.outputs.mes }}"
+          body-path: relatorio.md
+          labels: dados
+          draft: ${{ steps.estado.outputs.draft == 'true' }}

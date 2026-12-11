@@ -1,0 +1,333 @@
+{
+  "cnpj": "90729369",
+  "fonte": "Lista mantida pelo autor (estatuto)",
+  "revisado_em": null,
+  "regioes": {
+    "mg-oeste": [
+      {
+        "id": "3147907",
+        "nome": "Passos"
+      },
+      {
+        "id": "3128709",
+        "nome": "Guaxupé"
+      },
+      {
+        "id": "3144102",
+        "nome": "Muzambinho"
+      },
+      {
+        "id": "3143005",
+        "nome": "Monte Belo"
+      },
+      {
+        "id": "3109501",
+        "nome": "Cabo Verde"
+      },
+      {
+        "id": "3145109",
+        "nome": "Nova Resende"
+      },
+      {
+        "id": "3101904",
+        "nome": "Alpinópolis"
+      },
+      {
+        "id": "3115102",
+        "nome": "Cássia"
+      },
+      {
+        "id": "3121209",
+        "nome": "Delfinópolis"
+      },
+      {
+        "id": "3164704",
+        "nome": "São Sebastião do Paraíso"
+      },
+      {
+        "id": "3132909",
+        "nome": "Itamogi"
+      },
+      {
+        "id": "3143203",
+        "nome": "Monte Santo de Minas"
+      },
+      {
+        "id": "3128303",
+        "nome": "Guaranésia"
+      },
+      {
+        "id": "3136900",
+        "nome": "Juruaia"
+      },
+      {
+        "id": "3107604",
+        "nome": "Bom Jesus da Penha"
+      },
+      {
+        "id": "3163904",
+        "nome": "São Pedro da União"
+      },
+      {
+        "id": "3134806",
+        "nome": "Jacuí"
+      },
+      {
+        "id": "3126307",
+        "nome": "Fortaleza de Minas"
+      },
+      {
+        "id": "3152907",
+        "nome": "Pratápolis"
+      },
+      {
+        "id": "3133758",
+        "nome": "Itaú de Minas"
+      },
+      {
+        "id": "3112406",
+        "nome": "Capetinga"
+      },
+      {
+        "id": "3165107",
+        "nome": "São Tomás de Aquino"
+      },
+      {
+        "id": "3116407",
+        "nome": "Claraval"
+      },
+      {
+        "id": "3129707",
+        "nome": "Ibiraci"
+      },
+      {
+        "id": "3162948",
+        "nome": "São José da Barra"
+      },
+      {
+        "id": "3112802",
+        "nome": "Capitólio"
+      },
+      {
+        "id": "3162203",
+        "nome": "São João Batista do Glória"
+      },
+      {
+        "id": "3104106",
+        "nome": "Arceburgo"
+      }
+    ],
+    "mg-leste": [
+      {
+        "id": "3113404",
+        "nome": "Caratinga"
+      },
+      {
+        "id": "3150158",
+        "nome": "Piedade de Caratinga"
+      },
+      {
+        "id": "3130903",
+        "nome": "Inhapim"
+      },
+      {
+        "id": "3160959",
+        "nome": "São Domingos das Dores"
+      },
+      {
+        "id": "3164472",
+        "nome": "São Sebastião do Anta"
+      },
+      {
+        "id": "3130556",
+        "nome": "Imbé de Minas"
+      },
+      {
+        "id": "3170057",
+        "nome": "Ubaporanga"
+      },
+      {
+        "id": "3167608",
+        "nome": "Simonésia"
+      },
+      {
+        "id": "3159357",
+        "nome": "Santa Rita de Minas"
+      },
+      {
+        "id": "3157252",
+        "nome": "Santa Bárbara do Leste"
+      },
+      {
+        "id": "3139409",
+        "nome": "Manhuaçu"
+      },
+      {
+        "id": "3158904",
+        "nome": "Santana do Manhuaçu"
+      },
+      {
+        "id": "3139508",
+        "nome": "Manhumirim"
+      },
+      {
+        "id": "3154150",
+        "nome": "Reduto"
+      },
+      {
+        "id": "3140530",
+        "nome": "Martins Soares"
+      },
+      {
+        "id": "3162559",
+        "nome": "São João do Manhuaçu"
+      },
+      {
+        "id": "3138674",
+        "nome": "Luisburgo"
+      },
+      {
+        "id": "3153509",
+        "nome": "Alto Jequitibá"
+      },
+      {
+        "id": "3102050",
+        "nome": "Alto Caparaó"
+      },
+      {
+        "id": "3112109",
+        "nome": "Caparaó"
+      },
+      {
+        "id": "3140902",
+        "nome": "Matipó"
+      },
+      {
+        "id": "3100302",
+        "nome": "Abre Campo"
+      },
+      {
+        "id": "3148756",
+        "nome": "Pedra Bonita"
+      },
+      {
+        "id": "3157906",
+        "nome": "Santa Margarida"
+      },
+      {
+        "id": "3112901",
+        "nome": "Caputira"
+      },
+      {
+        "id": "3123528",
+        "nome": "Durandé"
+      },
+      {
+        "id": "3163607",
+        "nome": "São José do Mantimento"
+      },
+      {
+        "id": "3117405",
+        "nome": "Conceição de Ipanema"
+      },
+      {
+        "id": "3131208",
+        "nome": "Ipanema"
+      },
+      {
+        "id": "3116001",
+        "nome": "Chalé"
+      },
+      {
+        "id": "3137700",
+        "nome": "Lajinha"
+      },
+      {
+        "id": "3144003",
+        "nome": "Mutum"
+      },
+      {
+        "id": "3168051",
+        "nome": "Taparuba"
+      },
+      {
+        "id": "3151909",
+        "nome": "Pocrane"
+      },
+      {
+        "id": "3102209",
+        "nome": "Alvarenga"
+      },
+      {
+        "id": "3123858",
+        "nome": "Entre Folhas"
+      },
+      {
+        "id": "3107802",
+        "nome": "Bom Jesus do Galho"
+      },
+      {
+        "id": "3120003",
+        "nome": "Córrego Novo"
+      },
+      {
+        "id": "3170578",
+        "nome": "Vargem Alegre"
+      }
+    ],
+    "rs": [
+      {
+        "id": "4317806",
+        "nome": "Santo Augusto"
+      },
+      {
+        "id": "4305900",
+        "nome": "Coronel Bicaco"
+      },
+      {
+        "id": "4319737",
+        "nome": "São Valério do Sul"
+      },
+      {
+        "id": "4305405",
+        "nome": "Chiapetta"
+      },
+      {
+        "id": "4313334",
+        "nome": "Nova Ramada"
+      },
+      {
+        "id": "4305702",
+        "nome": "Condor"
+      },
+      {
+        "id": "4300208",
+        "nome": "Ajuricaba"
+      },
+      {
+        "id": "4313904",
+        "nome": "Panambi"
+      },
+      {
+        "id": "4302584",
+        "nome": "Bozano"
+      },
+      {
+        "id": "4310207",
+        "nome": "Ijuí"
+      },
+      {
+        "id": "4305871",
+        "nome": "Coronel Barros"
+      },
+      {
+        "id": "4301503",
+        "nome": "Augusto Pestana"
+      },
+      {
+        "id": "4311155",
+        "nome": "Jóia"
+      }
+    ]
+  }
+}

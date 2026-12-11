@@ -1,0 +1,2071 @@
+{
+"6579/periodos": [
+{
+"id": "2001",
+"literals": [
+"2001"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2002",
+"literals": [
+"2002"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2003",
+"literals": [
+"2003"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2004",
+"literals": [
+"2004"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2005",
+"literals": [
+"2005"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2006",
+"literals": [
+"2006"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2008",
+"literals": [
+"2008"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2009",
+"literals": [
+"2009"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2011",
+"literals": [
+"2011"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2012",
+"literals": [
+"2012"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2013",
+"literals": [
+"2013"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2014",
+"literals": [
+"2014"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2015",
+"literals": [
+"2015"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2016",
+"literals": [
+"2016"
+],
+"modificacao": "30/08/2017"
+},
+{
+"id": "2017",
+"literals": [
+"2017"
+],
+"modificacao": "05/09/2022"
+},
+{
+"id": "2018",
+"literals": [
+"2018"
+],
+"modificacao": "05/09/2022"
+},
+{
+"id": "2019",
+"literals": [
+"2019"
+],
+"modificacao": "05/09/2022"
+},
+{
+"id": "2020",
+"literals": [
+"2020"
+],
+"modificacao": "05/09/2022"
+},
+{
+"id": "2021",
+"literals": [
+"2021"
+],
+"modificacao": "24/06/2024"
+},
+{
+"id": "2024",
+"literals": [
+"2024"
+],
+"modificacao": "30/12/2024"
+},
+{
+"id": "2025",
+"literals": [
+"2025"
+],
+"modificacao": "28/08/2026"
+},
+{
+"id": "2026",
+"literals": [
+"2026"
+],
+"modificacao": "28/08/2026"
+}
+],
+"4714/periodos": [
+{
+"id": "2022",
+"literals": [
+"2022"
+],
+"modificacao": "07/05/2026"
+}
+],
+"9514/periodos": [
+{
+"id": "2022",
+"literals": [
+"2022"
+],
+"modificacao": "22/12/2023"
+}
+],
+"9923/periodos": [
+{
+"id": "2022",
+"literals": [
+"2022"
+],
+"modificacao": "14/11/2024"
+}
+],
+"10268/periodos": [
+{
+"id": "2022",
+"literals": [
+"2022"
+],
+"modificacao": "09/10/2025"
+}
+],
+"5938/periodos": [
+{
+"id": "2002",
+"literals": [
+"2002"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2003",
+"literals": [
+"2003"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2004",
+"literals": [
+"2004"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2005",
+"literals": [
+"2005"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2006",
+"literals": [
+"2006"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2007",
+"literals": [
+"2007"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2008",
+"literals": [
+"2008"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2009",
+"literals": [
+"2009"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2010",
+"literals": [
+"2010"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2011",
+"literals": [
+"2011"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2012",
+"literals": [
+"2012"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2013",
+"literals": [
+"2013"
+],
+"modificacao": "14/12/2016"
+},
+{
+"id": "2014",
+"literals": [
+"2014"
+],
+"modificacao": "14/12/2017"
+},
+{
+"id": "2015",
+"literals": [
+"2015"
+],
+"modificacao": "10/01/2019"
+},
+{
+"id": "2016",
+"literals": [
+"2016"
+],
+"modificacao": "13/12/2019"
+},
+{
+"id": "2017",
+"literals": [
+"2017"
+],
+"modificacao": "17/12/2021"
+},
+{
+"id": "2018",
+"literals": [
+"2018"
+],
+"modificacao": "16/12/2022"
+},
+{
+"id": "2019",
+"literals": [
+"2019"
+],
+"modificacao": "15/12/2023"
+},
+{
+"id": "2020",
+"literals": [
+"2020"
+],
+"modificacao": "15/12/2023"
+},
+{
+"id": "2021",
+"literals": [
+"2021"
+],
+"modificacao": "19/12/2025"
+},
+{
+"id": "2022",
+"literals": [
+"2022"
+],
+"modificacao": "19/12/2025"
+},
+{
+"id": "2023",
+"literals": [
+"2023"
+],
+"modificacao": "19/12/2025"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/6579/n6/3147907,4314902,4300034/v/9324/p/2026": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "117349",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "9324",
+"D2N": "População residente estimada",
+"D3C": "2026",
+"D3N": "2026"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1388791",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "9324",
+"D2N": "População residente estimada",
+"D3C": "2026",
+"D3N": "2026"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "4251",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "9324",
+"D2N": "População residente estimada",
+"D3C": "2026",
+"D3N": "2026"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/4714/n6/3147907,4314902,4300034/v/93,6318,614/p/2022": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "111939",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "26",
+"MN": "Quilômetros quadrados",
+"V": "1338.070",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "6318",
+"D2N": "Área da unidade territorial",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "28",
+"MN": "Habitante por quilômetro quadrado",
+"V": "83.66",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "614",
+"D2N": "Densidade demográfica",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1332845",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "26",
+"MN": "Quilômetros quadrados",
+"V": "495.390",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "6318",
+"D2N": "Área da unidade territorial",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "28",
+"MN": "Habitante por quilômetro quadrado",
+"V": "2690.50",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "614",
+"D2N": "Densidade demográfica",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "4170",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "26",
+"MN": "Quilômetros quadrados",
+"V": "1551.339",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "6318",
+"D2N": "Área da unidade territorial",
+"D3C": "2022",
+"D3N": "2022"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "28",
+"MN": "Habitante por quilômetro quadrado",
+"V": "2.69",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "614",
+"D2N": "Densidade demográfica",
+"D3C": "2022",
+"D3N": "2022"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/9514/n6/3147907,4314902,4300034/v/93/p/2022/c2/4,5/c287/100362/c286/113635": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano",
+"D4C": "Sexo (Código)",
+"D4N": "Sexo",
+"D5C": "Idade (Código)",
+"D5N": "Idade",
+"D6C": "Forma de declaração da idade (Código)",
+"D6N": "Forma de declaração da idade"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "54470",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "4",
+"D4N": "Homens",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "57469",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "5",
+"D4N": "Mulheres",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "613307",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "4",
+"D4N": "Homens",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "719538",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "5",
+"D4N": "Mulheres",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "2140",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "4",
+"D4N": "Homens",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "2030",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "5",
+"D4N": "Mulheres",
+"D5C": "100362",
+"D5N": "Total",
+"D6C": "113635",
+"D6N": "Total"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/9514/n6/3147907,4314902,4300034/v/93/p/2022/c2/6794/c287/93070,93084,93085,93086,93087,93088,93089,93090,93091,93092,93093,93094,93095,93096,93097,93098,49108,49109,60040,60041/c286/113635": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano",
+"D4C": "Sexo (Código)",
+"D4N": "Sexo",
+"D5C": "Idade (Código)",
+"D5N": "Idade",
+"D6C": "Forma de declaração da idade (Código)",
+"D6N": "Forma de declaração da idade"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "6632",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93070",
+"D5N": "0 a 4 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "6882",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93084",
+"D5N": "5 a 9 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "6756",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93085",
+"D5N": "10 a 14 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "7078",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93086",
+"D5N": "15 a 19 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "8546",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93087",
+"D5N": "20 a 24 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "8439",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93088",
+"D5N": "25 a 29 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "8495",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93089",
+"D5N": "30 a 34 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "8081",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93090",
+"D5N": "35 a 39 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "8435",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93091",
+"D5N": "40 a 44 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "7491",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93092",
+"D5N": "45 a 49 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "7447",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93093",
+"D5N": "50 a 54 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "7206",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93094",
+"D5N": "55 a 59 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "6258",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93095",
+"D5N": "60 a 64 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "5181",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93096",
+"D5N": "65 a 69 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "3772",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93097",
+"D5N": "70 a 74 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "2541",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93098",
+"D5N": "75 a 79 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1537",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49108",
+"D5N": "80 a 84 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "779",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49109",
+"D5N": "85 a 89 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "280",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60040",
+"D5N": "90 a 94 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "91",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60041",
+"D5N": "95 a 99 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "64258",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93070",
+"D5N": "0 a 4 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "76417",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93084",
+"D5N": "5 a 9 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "72898",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93085",
+"D5N": "10 a 14 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "75603",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93086",
+"D5N": "15 a 19 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "93432",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93087",
+"D5N": "20 a 24 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "99223",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93088",
+"D5N": "25 a 29 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "97365",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93089",
+"D5N": "30 a 34 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "101607",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93090",
+"D5N": "35 a 39 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "106010",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93091",
+"D5N": "40 a 44 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "88289",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93092",
+"D5N": "45 a 49 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "81321",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93093",
+"D5N": "50 a 54 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "84162",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93094",
+"D5N": "55 a 59 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "82145",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93095",
+"D5N": "60 a 64 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "70134",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93096",
+"D5N": "65 a 69 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "53969",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93097",
+"D5N": "70 a 74 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "37529",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93098",
+"D5N": "75 a 79 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "24570",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49108",
+"D5N": "80 a 84 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "14746",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49109",
+"D5N": "85 a 89 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "6915",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60040",
+"D5N": "90 a 94 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1927",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60041",
+"D5N": "95 a 99 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "266",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93070",
+"D5N": "0 a 4 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "263",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93084",
+"D5N": "5 a 9 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "275",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93085",
+"D5N": "10 a 14 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "259",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93086",
+"D5N": "15 a 19 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "287",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93087",
+"D5N": "20 a 24 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "283",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93088",
+"D5N": "25 a 29 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "295",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93089",
+"D5N": "30 a 34 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "289",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93090",
+"D5N": "35 a 39 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "301",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93091",
+"D5N": "40 a 44 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "296",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93092",
+"D5N": "45 a 49 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "286",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93093",
+"D5N": "50 a 54 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "277",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93094",
+"D5N": "55 a 59 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "253",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93095",
+"D5N": "60 a 64 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "195",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93096",
+"D5N": "65 a 69 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "142",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93097",
+"D5N": "70 a 74 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "100",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "93098",
+"D5N": "75 a 79 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "54",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49108",
+"D5N": "80 a 84 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "34",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "49109",
+"D5N": "85 a 89 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "14",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60040",
+"D5N": "90 a 94 anos",
+"D6C": "113635",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "-",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "60041",
+"D5N": "95 a 99 anos",
+"D6C": "113635",
+"D6N": "Total"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/9923/n6/3147907,4314902,4300034/v/93/p/2022/c1/1,2": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano",
+"D4C": "Situação do domicílio (Código)",
+"D4N": "Situação do domicílio"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "107413",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "1",
+"D4N": "Urbana"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "4526",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "2",
+"D4N": "Rural"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1330428",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "1",
+"D4N": "Urbana"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "2417",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "2",
+"D4N": "Rural"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "1531",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "1",
+"D4N": "Urbana"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "45",
+"MN": "Pessoas",
+"V": "2639",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "93",
+"D2N": "População residente",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "2",
+"D4N": "Rural"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/10268/n6/3147907,4314902,4300034/v/675/p/2022/c2/6794/c86/95251/c58/95253": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano",
+"D4C": "Sexo (Código)",
+"D4N": "Sexo",
+"D5C": "Cor ou raça (Código)",
+"D5N": "Cor ou raça",
+"D6C": "Grupo de idade (Código)",
+"D6N": "Grupo de idade"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "2",
+"MN": "%",
+"V": "53.28",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "675",
+"D2N": "Nível de ocupação, na semana de referência, das pessoas de 10 anos ou mais de idade",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "95251",
+"D5N": "Total",
+"D6C": "95253",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "2",
+"MN": "%",
+"V": "X",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "675",
+"D2N": "Nível de ocupação, na semana de referência, das pessoas de 10 anos ou mais de idade",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "95251",
+"D5N": "Total",
+"D6C": "95253",
+"D6N": "Total"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "2",
+"MN": "%",
+"V": "46.60",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "675",
+"D2N": "Nível de ocupação, na semana de referência, das pessoas de 10 anos ou mais de idade",
+"D3C": "2022",
+"D3N": "2022",
+"D4C": "6794",
+"D4N": "Total",
+"D5C": "95251",
+"D5N": "Total",
+"D6C": "95253",
+"D6N": "Total"
+}
+],
+"https://apisidra.ibge.gov.br/values/t/5938/n6/3147907,4314902,4300034/v/37/p/2023": [
+{
+"NC": "Nível Territorial (Código)",
+"NN": "Nível Territorial",
+"MC": "Unidade de Medida (Código)",
+"MN": "Unidade de Medida",
+"V": "Valor",
+"D1C": "Município (Código)",
+"D1N": "Município",
+"D2C": "Variável (Código)",
+"D2N": "Variável",
+"D3C": "Ano (Código)",
+"D3N": "Ano"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "40",
+"MN": "Mil Reais",
+"V": "4080106",
+"D1C": "3147907",
+"D1N": "Passos (MG)",
+"D2C": "37",
+"D2N": "Produto Interno Bruto a preços correntes",
+"D3C": "2023",
+"D3N": "2023"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "40",
+"MN": "Mil Reais",
+"V": "104743272",
+"D1C": "4314902",
+"D1N": "Porto Alegre (RS)",
+"D2C": "37",
+"D2N": "Produto Interno Bruto a preços correntes",
+"D3C": "2023",
+"D3N": "2023"
+},
+{
+"NC": "6",
+"NN": "Município",
+"MC": "40",
+"MN": "Mil Reais",
+"V": "382340",
+"D1C": "4300034",
+"D1N": "Aceguá (RS)",
+"D2C": "37",
+"D2N": "Produto Interno Bruto a preços correntes",
+"D3C": "2023",
+"D3N": "2023"
+}
+]
+}
