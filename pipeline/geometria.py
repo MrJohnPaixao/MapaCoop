@@ -8,7 +8,6 @@ from pathlib import Path
 
 import shapefile
 from shapely.geometry import mapping, shape
-from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 BASE = (
@@ -83,8 +82,13 @@ def dissolver(geojson_path: Path, campo: str, saida: Path) -> None:
                "format=geojson", "precision=0.0001", "force")
 
 
+# Limiar fixo de simplificacao (metros). Com porcentagem, incluir as 25 outras UFs
+# diluia o detalhe dos municipios; 170 m reproduz o detalhe da malha RS/MG anterior.
+INTERVALO_M = 170
+
+
 def gerar_geometrias(malhas: dict, saida: Path, precisao=0.0001,
-                     manter_pct="6%") -> dict:
+                     intervalo_m=INTERVALO_M) -> dict:
     saida = Path(saida)
     saida.mkdir(parents=True, exist_ok=True)
 
@@ -112,12 +116,11 @@ def gerar_geometrias(malhas: dict, saida: Path, precisao=0.0001,
     for v in info.values():
         v["vizinhos"].sort()
 
-    # UFs vizinhas (que tocam RS/MG) entram na MESMA rodada de simplificacao,
+    # As demais UFs (o Brasil inteiro) entram na MESMA rodada de simplificacao,
     # para que os arcos compartilhados nas divisas estaduais sejam identicos.
-    ufs_geo = {p["SIGLA_UF"]: g for p, g in _ler(malhas["UF"])}
-    alvo = unary_union([ufs_geo["RS"], ufs_geo["MG"]]).buffer(0.01)
-    for sigla, g in ufs_geo.items():
-        if sigla not in ("RS", "MG") and g.intersects(alvo):
+    for p, g in _ler(malhas["UF"]):
+        sigla = p["SIGLA_UF"]
+        if sigla not in ("RS", "MG"):
             feats.append({"type": "Feature", "geometry": mapping(g),
                           "properties": {"camada": "uf", "uf": sigla}})
 
@@ -125,7 +128,7 @@ def gerar_geometrias(malhas: dict, saida: Path, precisao=0.0001,
     _escrever_fc(bruto, feats)
     simp = saida / "malha-simp.json"
     _mapshaper("-i", str(bruto), "-simplify", "visvalingam", "weighted",
-               "keep-shapes", manter_pct, "-o", str(simp), "format=geojson",
+               "keep-shapes", f"interval={intervalo_m}", "-o", str(simp), "format=geojson",
                f"precision={precisao}", "force")
     todas = json.loads(simp.read_text(encoding="utf-8"))["features"]
     muns = [f for f in todas if f["properties"].get("camada") != "uf"]

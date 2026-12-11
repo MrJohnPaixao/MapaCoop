@@ -28,7 +28,7 @@
   /* Sicredi / Culturas */
   --sicredi-verde: #64C832;
   --sicredi-verde-escuro: #146E37;
-  --sicredi-verde-claro: #CEEFBE; /* verde + ~35% de luminosidade (preenchimento no mapa) */
+  --sicredi-verde-claro: #B9E4A0; /* área oficial no mapa (verde da marca clareado) */
   --sicredi-verde-texto: #357F1A; /* fundo de texto branco: contraste 5.0:1 com #FFFFFF */
 
   /* Lu System (painel/busca escuros) */
@@ -38,10 +38,13 @@
   --lu-lima: #C8FF00;
   --lu-muted: #8A9CB5;
 
-  /* Mapa claro */
-  --mapa-fundo: #E9EDE7;
-  --mapa-municipio: #DCE2D8;
-  --mapa-divisa: #FFFFFF;
+  /* Mapa claro: mar/exterior azul-ardósia (puxa o azul-marinho do painel),
+     Brasil em papel quente, RS/MG quase brancos para o verde ganhar contraste. */
+  --mapa-fundo: #BCCBD9;
+  --mapa-terra: #ECEADF;
+  --mapa-uf-linha: #A3AC9C;
+  --mapa-municipio: #F9F8F2;
+  --mapa-divisa: #D5D9CC;
   --alerta: #F7B500;
 
   /* Espaço */

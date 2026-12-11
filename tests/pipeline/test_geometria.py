@@ -81,6 +81,7 @@ def test_contexto(geo):
     ctx = _carregar("geo-contexto.json")
     ufs = {f["properties"]["uf"] for f in ctx["features"]}
     assert {"RS", "MG", "SP", "SC"} <= ufs
+    assert len(ufs) == 27  # Brasil inteiro (26 UFs + DF)
 
 
 @pytest.mark.rede
