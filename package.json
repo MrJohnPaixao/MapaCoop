@@ -1,0 +1,7 @@
+{
+  "name": "mapacoop",
+  "private": true,
+  "type": "module",
+  "scripts": { "test:js": "node --test tests/js/" },
+  "devDependencies": { "mapshaper": "^0.8.21" }
+}
