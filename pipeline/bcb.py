@@ -19,7 +19,7 @@ ORDEM = "Cnpj,MunicipioIbge,NomePosto"  # ordem estavel para $skip
 SEGMENTO_COOPERATIVA = "Cooperativa de Crédito"
 CNPJ_CULTURAS = "90729369"
 # Verde Sicredi, reservado a Culturas; atribuir_cores nunca devolve tons de verde.
-COR_CULTURAS = "#3FA110"
+COR_CULTURAS = "#64C832"
 
 # Tons nao-verdes (matiz fora de 75-170 graus), legiveis sobre fundo claro.
 PALETA = [

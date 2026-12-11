@@ -81,8 +81,8 @@ def test_montagem_sem_rede(caches, tmp_path):
     assert len(OFICIAIS) == 80
     assert coops["90729369"]["area_oficial"] == OFICIAIS
     assert coops["01234567"]["area_oficial"] is None
-    assert coops["90729369"]["cor"] == "#3FA110"
-    assert coops["01234567"]["cor"] != "#3FA110"
+    assert coops["90729369"]["cor"] == "#64C832"
+    assert coops["01234567"]["cor"] != "#64C832"
     assert coops["01234567"]["municipios"] == sorted([FORA_RS, FORA_MG])
 
     areas = _ler(saida / "geo-areas.json")
