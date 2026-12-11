@@ -39,12 +39,12 @@
   --lu-muted: #8A9CB5;
 
   /* Mapa claro: mar/exterior azul-ardósia (puxa o azul-marinho do painel),
-     Brasil em papel quente, RS/MG quase brancos para o verde ganhar contraste. */
+     Brasil em papel quente, RS/MG em verde-acinzentado claro com divisas brancas. */
   --mapa-fundo: #BCCBD9;
-  --mapa-terra: #ECEADF;
+  --mapa-terra: #F1EFE6;
   --mapa-uf-linha: #A3AC9C;
-  --mapa-municipio: #F9F8F2;
-  --mapa-divisa: #D5D9CC;
+  --mapa-municipio: #E4E9DA;
+  --mapa-divisa: #FFFFFF;
   --alerta: #F7B500;
 
   /* Espaço */
