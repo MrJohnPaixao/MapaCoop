@@ -34,8 +34,12 @@ def _npx() -> str:
 
 
 def _mapshaper(*args: str) -> None:
-    subprocess.run([_npx(), "mapshaper", *args], check=True, cwd=RAIZ,
-                   capture_output=True, text=True)
+    try:
+        subprocess.run([_npx(), "mapshaper", *args], check=True, cwd=RAIZ,
+                       capture_output=True, text=True)
+    except subprocess.CalledProcessError as e:
+        detalhe = (e.stderr or e.stdout or "").strip() or "(sem saida)"
+        raise RuntimeError(f"mapshaper falhou (codigo {e.returncode}): {detalhe}") from e
 
 
 def baixar_malhas(cache_dir: Path) -> dict[str, Path]:

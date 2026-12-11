@@ -104,3 +104,17 @@ def test_contexto_alinhado(geo, tmp_path, uf, viz):
     assert b_sobre_a.length > 1.0  # existe divisa compartilhada
     # linha dupla (divisas desalinhadas) faria essa razao cair muito abaixo de 1
     assert b_sobre_a.length / b_zona.length > 0.97
+
+
+def test_erro_do_mapshaper_mostra_stderr(monkeypatch):
+    import subprocess
+
+    from pipeline import geometria
+
+    def falha(cmd, **kw):
+        raise subprocess.CalledProcessError(1, cmd, output="", stderr="Error: arquivo invalido.shp")
+
+    monkeypatch.setattr(geometria, "_npx", lambda: "npx")
+    monkeypatch.setattr(geometria.subprocess, "run", falha)
+    with pytest.raises(RuntimeError, match="arquivo invalido.shp"):
+        geometria._mapshaper("-i", "x.shp")
