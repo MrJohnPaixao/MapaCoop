@@ -8,6 +8,7 @@ from pathlib import Path
 
 import shapefile
 from shapely.geometry import mapping, shape
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 BASE = (
@@ -68,7 +69,8 @@ def _ler(shp: Path):
 
 
 def _escrever_fc(path: Path, feats: list[dict]) -> None:
-    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}),
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats},
+                               separators=(",", ":")),
                     encoding="utf-8")
 
 
@@ -78,7 +80,7 @@ def dissolver(geojson_path: Path, campo: str, saida: Path) -> None:
 
 
 def gerar_geometrias(malhas: dict, saida: Path, precisao=0.0001,
-                     manter_pct="7%") -> dict:
+                     manter_pct="6%") -> dict:
     saida = Path(saida)
     saida.mkdir(parents=True, exist_ok=True)
 
@@ -106,28 +108,36 @@ def gerar_geometrias(malhas: dict, saida: Path, precisao=0.0001,
     for v in info.values():
         v["vizinhos"].sort()
 
-    bruto = saida / "municipios-bruto.geojson"
-    _escrever_fc(bruto, feats)
-    geo_mun = saida / "geo-municipios.json"
-    _mapshaper("-i", str(bruto), "-simplify", "visvalingam", "weighted",
-               "keep-shapes", manter_pct, "-o", str(geo_mun), "format=geojson",
-               f"precision={precisao}", "force")
+    # UFs vizinhas (que tocam RS/MG) entram na MESMA rodada de simplificacao,
+    # para que os arcos compartilhados nas divisas estaduais sejam identicos.
+    ufs_geo = {p["SIGLA_UF"]: g for p, g in _ler(malhas["UF"])}
+    alvo = unary_union([ufs_geo["RS"], ufs_geo["MG"]]).buffer(0.01)
+    for sigla, g in ufs_geo.items():
+        if sigla not in ("RS", "MG") and g.intersects(alvo):
+            feats.append({"type": "Feature", "geometry": mapping(g),
+                          "properties": {"camada": "uf", "uf": sigla}})
 
-    # contorno das UFs a partir da camada ja simplificada + UFs vizinhas a 2%
+    bruto = saida / "malha-bruta.geojson"
+    _escrever_fc(bruto, feats)
+    simp = saida / "malha-simp.json"
+    _mapshaper("-i", str(bruto), "-simplify", "visvalingam", "weighted",
+               "keep-shapes", manter_pct, "-o", str(simp), "format=geojson",
+               f"precision={precisao}", "force")
+    todas = json.loads(simp.read_text(encoding="utf-8"))["features"]
+    muns = [f for f in todas if f["properties"].get("camada") != "uf"]
+    vizinhas = [f for f in todas if f["properties"].get("camada") == "uf"]
+    for f in muns:
+        f["properties"].pop("camada", None)
+    for f in vizinhas:
+        f["properties"] = {"uf": f["properties"]["uf"]}
+    geo_mun = saida / "geo-municipios.json"
+    _escrever_fc(geo_mun, muns)
+
     ufs = saida / "ufs-rs-mg.json"
     dissolver(geo_mun, "uf", ufs)
-    ctx = json.loads(ufs.read_text(encoding="utf-8"))["features"]
-    br_geo = saida / "br-uf.geojson"
-    _escrever_fc(br_geo, [
-        {"type": "Feature", "geometry": mapping(g), "properties": {"uf": p["SIGLA_UF"]}}
-        for p, g in _ler(malhas["UF"]) if p["SIGLA_UF"] not in ("RS", "MG")])
-    br_simp = saida / "br-uf-simp.json"
-    _mapshaper("-i", str(br_geo), "-simplify", "visvalingam", "weighted",
-               "keep-shapes", "2%", "-o", str(br_simp), "format=geojson",
-               f"precision={precisao}", "force")
-    ctx += json.loads(br_simp.read_text(encoding="utf-8"))["features"]
+    ctx = json.loads(ufs.read_text(encoding="utf-8"))["features"] + vizinhas
     _escrever_fc(saida / "geo-contexto.json", ctx)
 
-    for tmp in (bruto, ufs, br_geo, br_simp):
+    for tmp in (bruto, simp, ufs):
         tmp.unlink()
     return info

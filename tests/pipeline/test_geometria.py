@@ -87,3 +87,20 @@ def test_contexto(geo):
 def test_tamanho(geo):
     bruto = (SAIDA / "geo-municipios.json").read_bytes()
     assert len(gzip.compress(bruto)) <= 1.5 * 1024 * 1024
+
+
+@pytest.mark.rede
+@pytest.mark.parametrize("uf,viz", [("RS", "SC"), ("MG", "SP")])
+def test_contexto_alinhado(geo, tmp_path, uf, viz):
+    """A divisa estadual deve ser a mesma linha no contorno da UF e na UF vizinha."""
+    ctx = {f["properties"]["uf"]: shape(f["geometry"])
+           for f in _carregar("geo-contexto.json")["features"]}
+    a, b = ctx[uf].boundary, ctx[viz].boundary
+    # regiao ao redor da divisa: onde as duas fronteiras se aproximam (3e-3 grau)
+    zona = a.buffer(3e-3).intersection(b.buffer(3e-3))
+    b_zona = b.intersection(zona)
+    # parte de b que esta sobre a (tolerancia cobre o arredondamento de 1e-4)
+    b_sobre_a = b_zona.intersection(a.buffer(2e-5))
+    assert b_sobre_a.length > 1.0  # existe divisa compartilhada
+    # linha dupla (divisas desalinhadas) faria essa razao cair muito abaixo de 1
+    assert b_sobre_a.length / b_zona.length > 0.97
