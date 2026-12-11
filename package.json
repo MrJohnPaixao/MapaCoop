@@ -2,6 +2,6 @@
   "name": "mapacoop",
   "private": true,
   "type": "module",
-  "scripts": { "test:js": "node --test tests/js/" },
+  "scripts": { "test:js": "node --test \"tests/js/**/*.test.js\"" },
   "devDependencies": { "mapshaper": "^0.8.21" }
 }
