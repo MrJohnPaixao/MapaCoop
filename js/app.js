@@ -5,6 +5,7 @@ import { carregarDados, DadosInconsistentes } from "./dados.js";
 import { criarMapa } from "./mapa.js";
 import { criarBusca } from "./campo-busca.js";
 import { criarPainel, abrirResumo } from "./painel.js";
+import { coopsParaDestacar } from "./veredito.js";
 import { h, dataBr, ehDesktop } from "./dom.js";
 
 const $ = (id) => document.getElementById(id);
@@ -188,6 +189,8 @@ async function iniciar() {
     mapa.definirPainel(true, { reenquadrar: false });
     mapa.focar(id);
     painel.mostrar(id);
+    // Spec §10: ao escolher o município, realça as cooperativas presentes nele.
+    mapa.destacarCoops(coopsParaDestacar(mun));
   }
 
   mapa = criarMapa($("mapa"), dados, { aoTocarMunicipio: irPara });
@@ -198,11 +201,17 @@ async function iniciar() {
   });
   painel = criarPainel($("painel"), dados, {
     aoIrPara: irPara,
-    aoDestacarCoop: (cnpj) => mapa.destacarCoops(cnpj ? [cnpj] : []),
+    // Chip ligado: só aquela coop; chip desligado: volta às coops do município.
+    aoDestacarCoop: (cnpj) => mapa.destacarCoops(
+      coopsParaDestacar(painel && painel.atual ? dados.municipios[painel.atual] : null, cnpj)),
     aoMudarEstado: (aberto) => {
       document.body.classList.toggle("painel-aberto", aberto);
       mapa.definirPainel(aberto);
-      if (!aberto) busca.definirTexto("");
+      if (!aberto) {
+        busca.definirTexto("");
+        mapa.limparFoco(); // tira o polígono selecionado e o marcador
+        mapa.destacarCoops([]);
+      }
     },
   });
 

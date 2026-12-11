@@ -18,3 +18,10 @@ export function outrasCoops(mun, cooperativas, culturasCnpj = "90729369") {
     }))
     .sort((a, b) => b.n_pacs - a.n_pacs);
 }
+
+// Coops a realçar no mapa: a do chip escolhido ou, sem chip, todas as outras
+// cooperativas com agência no município (a Culturas já tem a própria camada).
+export function coopsParaDestacar(mun, cnpjEscolhido = null, culturasCnpj = "90729369") {
+  if (cnpjEscolhido) return [String(cnpjEscolhido)];
+  return Object.keys(mun?.coops ?? {}).filter((c) => c !== culturasCnpj);
+}

@@ -62,7 +62,24 @@ test("dados reais de data/v2 sao consistentes e buscaveis", async () => {
     const txt = readFileSync(new URL("../../" + url, import.meta.url), "utf8");
     return { ok: true, status: 200, json: async () => JSON.parse(txt) };
   };
+  // Só invariantes: a atualização mensal muda o conteúdo de data/v2.
   const d = await carregarDados(f);
-  assert.equal(buscar(d.indice, "guaxupe")[0].id, "3128709");
+  assert.match(d.meta.versao_dados, /^\d{4}-\d{2}-\d{2}\.[0-9a-f]{6}$/);
+  const ids = Object.keys(d.municipios);
+  assert.ok(ids.length > 1000);
+  assert.ok(ids.every((id) => /^\d{7}$/.test(id) && /^(31|43)/.test(id)));
+  assert.equal(new Set(d.geo.municipios.features.map((x) => String(x.id))).size, ids.length);
+  const g = buscar(d.indice, "guaxupe")[0];
+  assert.equal(d.municipios[g.id].nome, "Guaxupé");
+  assert.equal(g.uf, "MG");
+  for (const c of Object.values(d.cooperativas)) {
+    for (const id of c.municipios) assert.ok(d.municipios[id], `coop cita municipio ausente ${id}`);
+  }
   assert.ok(ARQ.length === 6);
+});
+
+test("dataBr usa só a data de versao_dados (AAAA-MM-DD.<hash>)", async () => {
+  const { dataBr } = await import("../../js/dom.js");
+  assert.equal(dataBr("2026-12-10.a1b2c3"), "10/12/2026");
+  assert.equal(dataBr("2026-12-10"), "10/12/2026");
 });

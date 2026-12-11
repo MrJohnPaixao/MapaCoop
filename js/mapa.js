@@ -274,13 +274,16 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
     console.error(e && e.error ? e.error : e);
   });
 
-  // Enquadramento atual (seleção ou região), reaplicado quando o painel abre/fecha
-  // ou a tela cruza 900px — a menos que o usuário tenha movido o mapa depois.
+  // Enquadramento atual (seleção ou região), reaplicado quando o painel abre/fecha,
+  // a tela cruza 900px, gira ou muda de altura — a menos que o usuário tenha
+  // movido o mapa depois.
   let painelAberto = false;
   let ultimoEnquadre = null;
   let ultimoZoomMax = 13;
   let usuarioMoveu = false;
   let eraDesktop = window.innerWidth >= LARGURA_DESKTOP;
+  let alturaAnterior = container.clientHeight;
+  let timerResize = null;
 
   function ajustar(bounds, duration, maxZoom = 13) {
     ultimoEnquadre = bounds;
@@ -298,10 +301,20 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
   }
 
   map.on("movestart", (e) => { if (e && e.originalEvent) usuarioMoveu = true; });
-  map.on("resize", () => {
-    const desktop = window.innerWidth >= LARGURA_DESKTOP;
-    if (desktop !== eraDesktop) { eraDesktop = desktop; reenquadrar(); }
-  });
+  // Debounce: a barra de endereço do celular e a rotação disparam vários resizes.
+  function aoRedimensionar() {
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => {
+      const desktop = window.innerWidth >= LARGURA_DESKTOP;
+      const altura = container.clientHeight;
+      if (desktop === eraDesktop && altura === alturaAnterior) return;
+      eraDesktop = desktop;
+      alturaAnterior = altura;
+      reenquadrar();
+    }, 200);
+  }
+  map.on("resize", aoRedimensionar);
+  window.addEventListener("orientationchange", () => { map.resize(); aoRedimensionar(); });
 
   // { reenquadrar: false } quando um focar() vem logo em seguida (evita dois enquadres).
   function definirPainel(aberto, { reenquadrar: refazer = true } = {}) {

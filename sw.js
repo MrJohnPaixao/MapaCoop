@@ -4,7 +4,10 @@
 //   mapacoop-v2-<versao_dados>-<HASH_SHELL>  app shell + os 6 arquivos de data/v2
 //                                            (um conjunto completo e consistente)
 //   mapacoop-v2-estado                       ponteiro { cache } para o conjunto atual
-//   mapacoop-v2-tiles                        basemap CARTO positron (cache-as-you-go)
+//   mapacoop-v2-tiles                        basemap CARTO positron: tiles cache-first
+//                                            (no máx. LIMITE_TILES, apara os mais
+//                                            antigos); style.json/tiles.json
+//                                            stale-while-revalidate
 // Qualquer outro "mapacoop-*" (inclusive os da v1: mapacoop-lusystem-v7,
 // mapacoop-tiles-v1) é apagado na ativação.
 //
@@ -22,11 +25,12 @@
 //     {tipo:"dados-erro"}). Só então a página recarrega. Nunca há mistura.
 
 // Gerado por `npm run sw:hash` (não editar à mão).
-const HASH_SHELL = "c9c3a089c284";
+const HASH_SHELL = "a181d5aece2b";
 const PREFIXO = "mapacoop-";
 const CACHE_ESTADO = "mapacoop-v2-estado";
 const CACHE_TILES = "mapacoop-v2-tiles";
 const CHAVE_PONTEIRO = "./__cache-atual";
+const LIMITE_TILES = 3000; // ~ dezenas de MB de tiles vetoriais
 
 const ARQUIVOS_DADOS = ["meta", "municipios", "cooperativas", "geo-municipios", "geo-contexto", "geo-areas"]
   .map((n) => `./data/v2/${n}.json`);
@@ -79,7 +83,21 @@ function listaPrecache(versao) {
   return [...APP_SHELL, ...ARQUIVOS_DADOS];
 }
 
+// Apaga as entradas mais antigas (Cache API lista em ordem de inserção) acima do limite.
+async function apararCache(cache, limite = LIMITE_TILES) {
+  const chaves = await cache.keys();
+  for (const k of chaves.slice(0, Math.max(chaves.length - limite, 0))) await cache.delete(k);
+}
+
+// style.json e tiles.json mudam quando a CARTO publica; tiles (.mvt/.pbf) não.
+function ehMetadadoBasemap(url) {
+  return url.pathname.endsWith(".json");
+}
+
 globalThis.listaPrecache = listaPrecache;
+globalThis.LIMITE_TILES_MAPACOOP = LIMITE_TILES;
+globalThis.apararCacheMapaCoop = apararCache;
+globalThis.ehMetadadoBasemapMapaCoop = ehMetadadoBasemap;
 globalThis.nomeCacheMapaCoop = nomeCache;
 globalThis.APP_SHELL_MAPACOOP = APP_SHELL;
 
@@ -249,19 +267,43 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     return atual ? caches.match(url, { cacheName: atual }) : undefined;
   }
 
+  // Uma aparação por vez: rajadas de tiles não listam o cache em paralelo.
+  let aparando = null;
+  function apararTiles(cache) {
+    if (!aparando) aparando = apararCache(cache).finally(() => { aparando = null; });
+    return aparando;
+  }
+
   self.addEventListener("fetch", (e) => {
     const req = e.request;
     if (req.method !== "GET") return;
     const url = new URL(req.url);
 
-    // Basemap CARTO (style.json, tiles.json, tiles vetoriais): cache-as-you-go.
+    // Basemap CARTO. style.json/tiles.json: stale-while-revalidate (o cache
+    // responde já e a rede renova em segundo plano). Tiles: cache-first, com o
+    // cache aparado a LIMITE_TILES entradas depois de cada gravação.
     if (url.hostname.endsWith("basemaps.cartocdn.com")) {
       e.respondWith((async () => {
         const cache = await caches.open(CACHE_TILES);
         const salvo = await cache.match(req);
+        if (ehMetadadoBasemap(url)) {
+          const renovar = fetch(req).then(async (r) => {
+            if (r.ok) await cache.put(req, r.clone());
+            return r;
+          });
+          if (salvo) {
+            e.waitUntil(renovar.catch(() => {}));
+            return salvo;
+          }
+          return renovar;
+        }
         if (salvo) return salvo;
         const r = await fetch(req);
-        if (r.ok) e.waitUntil(cache.put(req, r.clone()).catch(() => {}));
+        if (r.ok) {
+          e.waitUntil(cache.put(req, r.clone())
+            .then(() => apararTiles(cache))
+            .catch(() => {}));
+        }
         return r;
       })());
       return;

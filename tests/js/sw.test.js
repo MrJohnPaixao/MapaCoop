@@ -83,3 +83,25 @@ test("HASH_SHELL em sw.js confere com o conteúdo do app shell (rode `npm run sw
   assert.equal(gravado, calcularHash(arquivos),
     "app shell mudou e HASH_SHELL está desatualizado: rode `npm run sw:hash` e faça commit do sw.js");
 });
+
+test("cache de tiles: apara as entradas mais antigas acima do limite", async () => {
+  assert.equal(sw.LIMITE_TILES_MAPACOOP, 3000);
+  const chaves = Array.from({ length: 7 }, (_, i) => `t${i}`);
+  const apagadas = [];
+  const cache = {
+    keys: async () => chaves.filter((k) => !apagadas.includes(k)),
+    delete: async (k) => { apagadas.push(k); return true; },
+  };
+  await sw.apararCacheMapaCoop(cache, 5);
+  assert.deepEqual(apagadas, ["t0", "t1"]);
+  apagadas.length = 0;
+  await sw.apararCacheMapaCoop({ keys: async () => ["a"], delete: async (k) => apagadas.push(k) }, 5);
+  assert.deepEqual(apagadas, []);
+});
+
+test("basemap: style.json e tiles.json são revalidados; tiles não", () => {
+  const ehMeta = sw.ehMetadadoBasemapMapaCoop;
+  assert.equal(ehMeta(new URL("https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json")), true);
+  assert.equal(ehMeta(new URL("https://tiles.basemaps.cartocdn.com/vector/carto.streets/v1/tiles.json")), true);
+  assert.equal(ehMeta(new URL("https://tiles-a.basemaps.cartocdn.com/vectortiles/carto.streets/v1/5/11/18.mvt")), false);
+});

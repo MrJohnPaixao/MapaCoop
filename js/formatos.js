@@ -43,3 +43,20 @@ export function fmtIndicador(ind) {
   }
   return { texto, fonte };
 }
+
+const SIDRA_TABELA = "https://sidra.ibge.gov.br/tabela/";
+
+// Detalhe da fonte de um indicador: a tabela SIDRA do próprio indicador (quando
+// o pipeline a registrou) prevalece sobre a da fonte, que pode agrupar várias.
+export function fonteDoIndicador(ind, meta) {
+  const fonte = meta?.fontes?.[ind?.fonte_id];
+  if (!fonte) return null;
+  const tabela = typeof ind.tabela === "string" && /^\d+$/.test(ind.tabela) ? ind.tabela : null;
+  return {
+    nome: fonte.nome,
+    tabela: tabela || fonte.tabela,
+    url: tabela ? SIDRA_TABELA + tabela : fonte.url,
+    periodo: ind.periodo || fonte.periodo,
+    consultado_em: fonte.consultado_em,
+  };
+}

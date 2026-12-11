@@ -2,7 +2,7 @@
 // e as folhas modais de fonte do dado e de resumo.
 import { veredito, outrasCoops } from "./veredito.js";
 import { maisProximoCulturas } from "./proximidade.js";
-import { fmtIndicador, fmtCompacto, fmtNumero } from "./formatos.js";
+import { fmtIndicador, fmtCompacto, fmtNumero, fonteDoIndicador } from "./formatos.js";
 import { h, dataBr, ehDesktop } from "./dom.js";
 
 const CULTURAS = "90729369";
@@ -76,13 +76,14 @@ function abrirFolha(titulo, ...conteudo) {
 }
 
 export function abrirFonte(indicador, meta, rotulo) {
-  const fonte = meta?.fontes?.[indicador?.fonte_id];
+  // Tabela/link do próprio indicador (ex.: urbana → 9923), senão os da fonte.
+  const fonte = fonteDoIndicador(indicador, meta);
   const linhas = [];
   const linha = (dt, dd) => dd && linhas.push(h("dt", {}, dt), h("dd", {}, dd));
   if (fonte) {
     linha("Fonte", fonte.nome);
     linha("Tabela", fonte.tabela);
-    linha("Período", indicador.periodo || fonte.periodo);
+    linha("Período", fonte.periodo);
     linha("Consultado em", dataBr(fonte.consultado_em));
   } else {
     linha("Fonte", indicador?.fonte_id || "Não registrada nos dados");
