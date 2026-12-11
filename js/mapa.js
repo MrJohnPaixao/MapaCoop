@@ -1,6 +1,6 @@
 // mapa.js — mapa claro (direção C · Híbrido) sobre MapLibre GL (global `maplibregl`).
 // Fontes próprias (municípios, contexto UF, áreas dissolvidas por cooperativa);
-// mapa base CARTO Positron sem rótulos só se carregar (offline: fundo sólido).
+// do mapa base CARTO Positron entram só rios/lagos, se carregar (offline: sem eles).
 // Seleção via feature-state; rótulo/marcador do selecionado em DOM (sem glyphs remotos).
 
 const CULTURAS = "90729369";
@@ -13,12 +13,14 @@ const ESTILO_BASE = "https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style
 const PREFIXO_BASE = "base-";
 
 const TOKENS_PADRAO = {
-  "--mapa-fundo": "#E9EDE7",
-  "--mapa-municipio": "#DCE2D8",
-  "--mapa-divisa": "#FFFFFF",
+  "--mapa-fundo": "#BCCBD9",
+  "--mapa-terra": "#ECEADF",
+  "--mapa-uf-linha": "#A3AC9C",
+  "--mapa-municipio": "#F9F8F2",
+  "--mapa-divisa": "#D5D9CC",
   "--sicredi-verde": "#64C832",
   "--sicredi-verde-escuro": "#146E37",
-  "--sicredi-verde-claro": "#CEEFBE",
+  "--sicredi-verde-claro": "#B9E4A0",
   "--lu-bg": "#0A0F1E",
   "--lu-lima": "#C8FF00",
   "--fonte-corpo": '"Inter", system-ui, sans-serif',
@@ -81,7 +83,11 @@ function prepararMunicipios(geo, municipios) {
     type: "FeatureCollection",
     features: geo.features.map((f) => ({
       ...f,
-      properties: { ...f.properties, culturas: municipios[String(f.id)]?.culturas_oficial === true },
+      properties: {
+        ...f.properties,
+        culturas: municipios[String(f.id)]?.culturas_oficial === true,
+        agencia: (municipios[String(f.id)]?.coops?.[CULTURAS] ?? 0) > 0,
+      },
     })),
   };
 }
@@ -94,6 +100,40 @@ function prepararAreas(geo, cooperativas) {
       properties: { ...f.properties, cor: cooperativas[f.properties.cnpj]?.cor || "#7A8A80" },
     })),
   };
+}
+
+// Pontos (centro do município) onde a Culturas tem agência; `n` = nº de agências.
+function prepararAgencias(municipios) {
+  const features = [];
+  for (const [id, m] of Object.entries(municipios)) {
+    const n = m.coops?.[CULTURAS] ?? 0;
+    if (n > 0 && Array.isArray(m.centro)) {
+      features.push({ type: "Feature", id: Number(id), geometry: { type: "Point", coordinates: m.centro }, properties: { n } });
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+// Alfinete desenhado em canvas (sem sprite remoto: funciona offline).
+const ESCALA_PIN = 2;
+function imagemAlfinete(cor, miolo) {
+  const w = 22 * ESCALA_PIN, h = 30 * ESCALA_PIN;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.scale(ESCALA_PIN, ESCALA_PIN);
+  g.shadowColor = "rgba(10,15,30,.35)"; g.shadowBlur = 3; g.shadowOffsetY = 1;
+  g.beginPath();
+  g.moveTo(11, 28.5);
+  g.bezierCurveTo(11, 28.5, 2, 18, 2, 11);
+  g.arc(11, 11, 9, Math.PI, 0);
+  g.bezierCurveTo(20, 18, 11, 28.5, 11, 28.5);
+  g.closePath();
+  g.fillStyle = cor; g.fill();
+  g.shadowColor = "transparent";
+  g.lineWidth = 1.5; g.strokeStyle = "#FFFFFF"; g.stroke();
+  g.beginPath(); g.arc(11, 11, 3.6, 0, Math.PI * 2); g.fillStyle = miolo; g.fill();
+  return { width: w, height: h, data: new Uint8Array(g.getImageData(0, 0, w, h).data.buffer) };
 }
 
 function criarMarcador(nome, tokens) {
@@ -173,12 +213,22 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       // feature.id já é numérico (id7)
     });
     map.addSource("areas", { type: "geojson", data: prepararAreas(dados.geo.areas, cooperativas) });
+    map.addSource("agencias", { type: "geojson", data: prepararAgencias(municipios) });
+    map.addImage("alfinete", imagemAlfinete(tk["--sicredi-verde-escuro"], "#FFFFFF"), { pixelRatio: ESCALA_PIN });
 
+    // Brasil inteiro (todas as UFs) como "terra"; o fundo faz o papel de mar/exterior.
+    map.addLayer({
+      id: "brasil-fill",
+      type: "fill",
+      source: "contexto",
+      paint: { "fill-color": tk["--mapa-terra"] },
+    });
     map.addLayer({
       id: "contexto",
       type: "line",
       source: "contexto",
-      paint: { "line-color": "#B4BEB0", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 10, 1.6] },
+      layout: { "line-join": "round" },
+      paint: { "line-color": tk["--mapa-uf-linha"], "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.6, 10, 1.6] },
     });
     map.addLayer({
       id: "municipios-fill",
@@ -199,6 +249,14 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       source: "municipios",
       filter: ["==", ["get", "culturas"], true],
       paint: { "fill-color": tk["--sicredi-verde-claro"], "fill-antialias": false },
+    });
+    // Destaque: municípios onde a Culturas tem agência (dentro ou fora da área oficial).
+    map.addLayer({
+      id: "culturas-agencia-fill",
+      type: "fill",
+      source: "municipios",
+      filter: ["==", ["get", "agencia"], true],
+      paint: { "fill-color": tk["--sicredi-verde"], "fill-opacity": 0.85, "fill-antialias": false },
     });
     map.addLayer({
       id: "municipios-linha",
@@ -229,9 +287,30 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
         "fill-opacity": ["case", ["boolean", ["feature-state", "selecionado"], false], 0.7, 0],
       },
     });
+    map.addLayer({
+      id: "agencias-alfinete",
+      type: "symbol",
+      source: "agencias",
+      layout: {
+        "icon-image": "alfinete",
+        "icon-anchor": "bottom",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 4, 0.55, 7, 0.8, 10, 1],
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+      },
+    });
     aplicarFiltrosCoops();
 
+    // Tocar no alfinete abre o município (o alfinete fica por cima do polígono).
+    map.on("click", "agencias-alfinete", (e) => {
+      const f = e.features && e.features[0];
+      if (f && f.id != null && aoTocarMunicipio) { e.preventDefault(); aoTocarMunicipio(String(f.id)); }
+    });
+    map.on("mouseenter", "agencias-alfinete", () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", "agencias-alfinete", () => { map.getCanvas().style.cursor = ""; });
+
     map.on("click", "municipios-fill", (e) => {
+      if (e.defaultPrevented) return;
       const f = e.features && e.features[0];
       if (f && f.id != null && aoTocarMunicipio) aoTocarMunicipio(String(f.id));
     });
@@ -253,15 +332,20 @@ export function criarMapa(container, dados, { aoTocarMunicipio } = {}) {
       clearTimeout(timer);
       if (!r.ok) return;
       const estilo = await r.json();
-      // Só fill/line (sem símbolos: nada de glyphs) e sem sprites/padrões.
+      // Só a água (mar recortado, lagos, rios), na cor do fundo: o resto do mapa
+      // base (uso do solo, vias) deixava tudo acinzentado. Sem símbolos/glyphs.
       for (const [id, fonte] of Object.entries(estilo.sources || {})) {
         if (fonte.type === "vector") map.addSource(PREFIXO_BASE + id, fonte);
       }
       for (const camada of estilo.layers || []) {
-        if (camada.type !== "fill" && camada.type !== "line") continue;
         if (!map.getSource(PREFIXO_BASE + camada.source)) continue;
-        if (JSON.stringify(camada.paint || {}).includes("pattern")) continue;
-        map.addLayer({ ...camada, id: PREFIXO_BASE + camada.id, source: PREFIXO_BASE + camada.source }, "contexto");
+        const camadaFonte = camada["source-layer"];
+        if (camadaFonte !== "water" && camadaFonte !== "waterway") continue;
+        if (camada.type !== "fill" && camada.type !== "line") continue;
+        const paint = camada.type === "fill"
+          ? { "fill-color": tk["--mapa-fundo"] }
+          : { "line-color": tk["--mapa-fundo"], "line-width": camada.paint?.["line-width"] ?? 1 };
+        map.addLayer({ ...camada, id: PREFIXO_BASE + camada.id, source: PREFIXO_BASE + camada.source, paint }, "contexto");
       }
     } catch {
       /* offline, bloqueado ou estilo inesperado: fica o fundo sólido */

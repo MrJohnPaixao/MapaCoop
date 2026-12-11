@@ -25,7 +25,7 @@
 //     {tipo:"dados-erro"}). Só então a página recarrega. Nunca há mistura.
 
 // Gerado por `npm run sw:hash` (não editar à mão).
-const HASH_SHELL = "a181d5aece2b";
+const HASH_SHELL = "1fe683bf110d";
 const PREFIXO = "mapacoop-";
 const CACHE_ESTADO = "mapacoop-v2-estado";
 const CACHE_TILES = "mapacoop-v2-tiles";
