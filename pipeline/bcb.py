@@ -15,6 +15,7 @@ from datetime import datetime
 BASE = ("https://olinda.bcb.gov.br/olinda/servico/Informes_PostosDeAtendimento"
         "/versao/v1/odata/PostosAtendimento")
 PAGINA = 1000
+ORDEM = "Cnpj,MunicipioIbge,NomePosto"  # ordem estavel para $skip
 SEGMENTO_COOPERATIVA = "Cooperativa de Crédito"
 CNPJ_CULTURAS = "90729369"
 # Verde Sicredi, reservado a Culturas; atribuir_cores nunca devolve tons de verde.
@@ -53,7 +54,8 @@ def _get_json(url: str):
 def _url(uf: str, skip: int) -> str:
     filtro = f"UF eq '{uf}' and contains(NomeIf,'SICREDI')"
     return (f"{BASE}?$format=json"
-            "&$select=Cnpj,NomeIf,Segmento,TipoPosto,MunicipioIbge,UF,Posicao"
+            "&$select=Cnpj,NomeIf,Segmento,NomePosto,TipoPosto,MunicipioIbge,UF,Posicao"
+            f"&$orderby={urllib.parse.quote(ORDEM, safe=',')}"
             f"&$filter={urllib.parse.quote(filtro, safe='')}"
             f"&$top={PAGINA}&$skip={skip}")
 
@@ -69,16 +71,20 @@ def buscar_pacs(ufs=("RS", "MG")) -> tuple[list[dict], str]:
     """
     registros: list[dict] = []
     for uf in ufs:
-        skip = 0
-        while True:
+        skip, total_uf = 0, 0
+        while True:  # so uma pagina vazia encerra (pagina curta nao prova o fim)
             pagina = _get_json(_url(uf, skip))["value"]
-            registros.extend(pagina)
-            if len(pagina) < PAGINA:
+            if not pagina:
                 break
-            skip += PAGINA
+            registros.extend(pagina)
+            total_uf += len(pagina)
+            skip += len(pagina)
+        if total_uf == 0:
+            raise RuntimeError(f"BCB devolveu zero registros para {uf}")
     posicoes = {r["Posicao"] for r in registros if r.get("Posicao")}
-    posicao = max(posicoes, key=_data) if posicoes else ""
-    return registros, posicao
+    if not posicoes:
+        raise RuntimeError("BCB nao informou Posicao")
+    return registros, max(posicoes, key=_data)
 
 
 def nome_curto(nome_if: str) -> str:
@@ -100,6 +106,14 @@ def nome_curto(nome_if: str) -> str:
     return " ".join(saida)
 
 
+def normalizar_cnpj(cnpj) -> str:
+    """CNPJ base de 8 digitos (zfill); levanta ValueError se nao for numerico."""
+    c = str(cnpj).strip()
+    if not c.isdigit() or len(c) > 8:
+        raise ValueError(f"CNPJ invalido: {cnpj!r}")
+    return c.zfill(8)
+
+
 def agrupar_cooperativas(pacs: list[dict], ids_validos: set[str],
                          descartes: Counter | None = None) -> dict[str, dict]:
     """Agrupa por CNPJ (8 digitos) so as cooperativas de credito Sicredi.
@@ -119,7 +133,7 @@ def agrupar_cooperativas(pacs: list[dict], ids_validos: set[str],
                 descartes[mun] += 1
             continue
         nome = re.sub(r"\s+", " ", p["NomeIf"]).strip()
-        c = coops.setdefault(p["Cnpj"], {
+        c = coops.setdefault(normalizar_cnpj(p["Cnpj"]), {
             "nome": nome, "nome_curto": nome_curto(nome),
             "ufs": set(), "n_pacs": 0, "pacs_por_municipio": {}})
         c["ufs"].add(p["UF"])
@@ -130,25 +144,35 @@ def agrupar_cooperativas(pacs: list[dict], ids_validos: set[str],
     return coops
 
 
-def atribuir_cores(cnpjs: list[str]) -> dict[str, str]:
-    """Cor por CNPJ: indice int(cnpj) % len(PALETA), avancando ate a proxima cor livre.
+def atribuir_cores(cnpjs: list[str],
+                   municipios: dict[str, set[str]] | None = None) -> dict[str, str]:
+    """Cor por CNPJ. `municipios` = {cnpj: set(id7)} (de pacs_por_municipio).
 
-    Deterministico (processa em ordem de CNPJ, independente da ordem de entrada).
-    Culturas fica de fora (usa COR_CULTURAS); com mais cooperativas que cores,
-    as cores se repetem. Colisao so importa entre vizinhas, mas sem a geografia
-    aqui a regra e conservadora: evita repeticao global enquanto ha cor livre.
+    Em ordem de CNPJ, parte de int(cnpj) % len(PALETA) e avanca ate o primeiro
+    indice nao usado por uma vizinha (cooperativa ja colorida que divide algum
+    id7); se todos estiverem bloqueados, fica no indice base. Assim a cor de uma
+    cooperativa so muda se mudar uma vizinha de CNPJ menor. Culturas recebe
+    COR_CULTURAS (verde reservado) e nao entra na paleta nem bloqueia cores.
     """
     n = len(PALETA)
-    usadas: set[int] = set()
+    municipios = municipios or {}
+    norm = sorted({normalizar_cnpj(c) for c in cnpjs})
+    mun = {normalizar_cnpj(k): set(v) for k, v in municipios.items()}
     cores: dict[str, str] = {}
-    for cnpj in sorted(set(cnpjs)):
+    indice: dict[str, int] = {}
+    for cnpj in norm:
         if cnpj == CNPJ_CULTURAS:
+            cores[cnpj] = COR_CULTURAS
             continue
+        meus = mun.get(cnpj, set())
+        bloqueados = {i for outro, i in indice.items() if meus & mun.get(outro, set())}
         base = int(cnpj) % n
         idx = base
-        if len(usadas) < n:
-            while idx in usadas:
-                idx = (idx + 1) % n
-        usadas.add(idx)
+        for k in range(n):
+            cand = (base + k) % n
+            if cand not in bloqueados:
+                idx = cand
+                break
+        indice[cnpj] = idx
         cores[cnpj] = PALETA[idx]
     return cores
